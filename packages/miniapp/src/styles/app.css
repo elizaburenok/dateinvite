@@ -1637,7 +1637,8 @@ body:has(.home) {
 
 .places-feed--create .places-feed__window {
   top: calc(var(--invite-space-10) + var(--invite-space-32) + var(--invite-space-8) + env(safe-area-inset-top));
-  bottom: calc(var(--invite-space-12) + env(safe-area-inset-bottom));
+  bottom: 0;
+  border-radius: 24px 24px 0 0;
   border-color: color-mix(in srgb, var(--invite-border-02) 60%, transparent);
   background: color-mix(in srgb, var(--invite-bg-library) 78%, transparent);
   backdrop-filter: blur(15px);
@@ -1648,7 +1649,7 @@ body:has(.home) {
 
 .places-feed--create .places-feed__list {
   height: 100%;
-  padding-bottom: var(--invite-space-96);
+  padding-bottom: calc(var(--invite-space-96) + env(safe-area-inset-bottom));
 }
 
 .places-feed__check {
@@ -1673,7 +1674,7 @@ body:has(.home) {
 
 .places-feed__create-action.glass-button {
   position: absolute;
-  bottom: var(--invite-space-12);
+  bottom: calc(var(--invite-space-12) + env(safe-area-inset-bottom));
   left: 50%;
   z-index: 4;
   transform: translateX(-50%);
