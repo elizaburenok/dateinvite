@@ -69,7 +69,7 @@
 }
 /* Keep the original compact collage and its three independently stacked layers. */
 .envelope-ready__title svg { top: 10%; }
-.envelope-ready__second-line { top: 55%; z-index: 3; color: var(--invite-primitive-secondary); }
+.envelope-ready__second-line { top: 51%; z-index: 3; color: var(--invite-primitive-secondary); }
 .envelope-ready__card {
   position: absolute;
   top: 30%;
