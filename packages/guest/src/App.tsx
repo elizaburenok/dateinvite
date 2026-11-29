@@ -66,13 +66,13 @@ export function App() {
     };
   }, [token, demo]);
 
-  // Ничего не показываем, пока приглашение грузится: экран «Открываем
-  // конверт…» с сургучной печатью — от прежней версии страницы, до кучки и
-  // колоды. На новом входе он читался чужой, наспех вставленной картинкой на
-  // первом кадре. Фон держит .page--center, монтируется страница мгновенно
-  // после ответа сервера — заменять печать нечем.
+  // Show the same static background while the invitation data is loading.
   if (state.kind === 'loading') {
-    return <main className="page page--center" />;
+    return entry === 'scene'
+      ? <div className="guest-experience" data-look={look}>
+          {look === 'glass' && <PastelBackground />}
+        </div>
+      : <main className="page page--center" />;
   }
 
   if (state.kind === 'not_found') {
@@ -91,7 +91,7 @@ export function App() {
   return (
     <div className={entry === 'scene' ? 'guest-experience' : undefined}
       data-look={entry === 'scene' ? look : undefined} data-style-preview={showStyles || undefined}>
-      {entry === 'scene' && look === 'glass' && <PastelBackground paused={state.invite.answer !== null} />}
+      {entry === 'scene' && look === 'glass' && <PastelBackground />}
       <InvitePage
         key={resetKey}
         invite={state.invite}
