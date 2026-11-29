@@ -7,7 +7,6 @@
 
 .envelope-ready {
   --envelope-screen-in: 300ms;
-  --envelope-text-in: 520ms;
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -132,8 +131,17 @@
   .envelope-ready:not(.envelope-ready--closing) {
     animation: envelope-ready-screen-in var(--envelope-screen-in) cubic-bezier(.4,0,.6,1) both;
   }
-  .envelope-ready__content {
-    animation: envelope-ready-in var(--envelope-text-in) cubic-bezier(.4,0,.6,1) both;
+  .envelope-ready:not(.envelope-ready--closing) .envelope-ready__title {
+    animation: envelope-ready-line-in 400ms 260ms cubic-bezier(.22,.7,.2,1) both;
+  }
+  .envelope-ready:not(.envelope-ready--closing) .envelope-ready__card {
+    animation: envelope-ready-card-in 480ms 520ms cubic-bezier(.22,.7,.2,1) both;
+  }
+  .envelope-ready:not(.envelope-ready--closing) .envelope-ready__second-line {
+    animation: envelope-ready-line-in 400ms 800ms cubic-bezier(.22,.7,.2,1) both;
+  }
+  .envelope-ready:not(.envelope-ready--closing) .envelope-ready__copy {
+    animation: envelope-ready-line-in 320ms 1120ms cubic-bezier(.22,.7,.2,1) both;
   }
   .envelope-ready--closing {
     animation: envelope-ready-out 220ms cubic-bezier(.32,0,.67,1) both;
@@ -155,7 +163,11 @@
   from { opacity: 1; transform: translateY(0) scale(1); }
   to { opacity: 0; transform: translateY(var(--invite-space-8)) scale(.985); }
 }
-@keyframes envelope-ready-in {
-  from { opacity: 0; transform: translateY(var(--invite-space-8)); }
+@keyframes envelope-ready-line-in {
+  from { opacity: 0; transform: translateY(var(--invite-space-12)); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes envelope-ready-card-in {
+  from { opacity: 0; transform: translateY(var(--invite-space-16)) rotate(3deg) scale(.92); }
+  to { opacity: 1; transform: translateY(0) rotate(7deg) scale(1); }
 }
