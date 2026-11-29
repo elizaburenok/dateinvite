@@ -1,13 +1,12 @@
 import { Button } from '../components/Button.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { PlaceWithCandidates, UpdatePlaceRequest } from '@invite/shared';
+import { MAX_PHOTO_BYTES, type PlaceWithCandidates, type UpdatePlaceRequest } from '@invite/shared';
 import { api, ApiError } from '../api.js';
 import { PlaceThumb } from '../components/PlaceThumb.js';
 import { useSheetClose } from '../hooks/useSheetClose.js';
 import { useSmoothWheelScroll } from '../hooks/useSmoothWheelScroll.js';
 import { usePlaceAutosave } from '../hooks/usePlaceAutosave.js';
 import { haptic } from '../telegram.js';
-import { PhotoEditor } from './PhotoEditor.js';
 import closeCross from '../assets/place-detail/close-cross.svg';
 import tagCross from '../assets/place-detail/tag-cross.svg';
 import trash from '../assets/place-detail/trash.svg';
@@ -45,13 +44,12 @@ export function PlaceDetail({ place, availableTags, preview = false, onSaved, on
   const showSuggestions = tagsOpen && suggestions.length > 0;
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
-  const [editingPhoto, setEditingPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   useSmoothWheelScroll(scroll);
-  const previewPhotoInput = useRef<HTMLInputElement>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
   const opener = useRef(document.activeElement);
   const { closing, requestClose, onAnimationEnd } = useSheetClose(onClose);
 
@@ -85,9 +83,7 @@ export function PlaceDetail({ place, availableTags, preview = false, onSaved, on
     };
   }, []);
 
-  useEffect(() => {
-    if (!editingPhoto) dialog.current?.focus();
-  }, [editingPhoto]);
+  useEffect(() => { dialog.current?.focus(); }, []);
 
   useEffect(() => {
     setToast(autosave.notice > 0);
@@ -156,7 +152,26 @@ export function PlaceDetail({ place, availableTags, preview = false, onSaved, on
     }
   }
 
-  if (editingPhoto) return <PhotoEditor place={place} onSaved={autosave.accept} onClose={() => setEditingPhoto(false)} />;
+  async function savePhoto(file: File) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > MAX_PHOTO_BYTES) {
+      setError('Choose a JPEG, PNG, or WebP image under 10 MB');
+      return;
+    }
+    setError(null);
+    await finish(async () => {
+      const sourceUrl = preview ? await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      }) : (await api.uploadPhoto(file)).source_url;
+      const photos = [sourceUrl, ...place.photos.slice(1)];
+      autosave.accept(preview
+        ? { ...place, photos, photo_url: sourceUrl }
+        : await api.updatePlace(place.id, { photos }));
+      haptic('success');
+    });
+  }
 
   return (
     <div ref={dialog} className={`sheet place-detail${closing ? ' sheet--closing' : ''}`}
@@ -181,22 +196,16 @@ export function PlaceDetail({ place, availableTags, preview = false, onSaved, on
 
       <div ref={scroll} className="place-detail__scroll">
         <button type="button" className="place-detail__photo" disabled={busy}
-          onClick={() => preview ? previewPhotoInput.current?.click() : void finish(() => setEditingPhoto(true))}
-          aria-label={place.photo_url ? 'Edit place photo' : 'Add place photo'}>
+          onClick={() => photoInput.current?.click()}
+          aria-label={place.photo_url ? 'Change place wallpaper' : 'Add place wallpaper'}>
           <PlaceThumb src={place.photo_url} name={place.name} seed={place.id} size="lg" />
         </button>
-        {preview && <input ref={previewPhotoInput} className="place-detail__file" type="file" accept="image/*" tabIndex={-1}
+        <input ref={photoInput} className="place-detail__file" type="file" accept="image/*" tabIndex={-1}
           onChange={(event) => {
             const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-              if (typeof reader.result !== 'string') return;
-              onSaved({ ...place, photo_url: reader.result, photos: [reader.result, ...place.photos.slice(1)] });
-            };
-            reader.readAsDataURL(file);
             event.target.value = '';
-          }} />}
+            if (file) void savePhoto(file);
+          }} />
 
         <div className="place-detail__content">
           {place.enrichment_status === 'needs_confirmation' && place.candidates.length > 0 && (

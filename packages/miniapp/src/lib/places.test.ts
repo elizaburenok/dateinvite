@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaceWithCandidates } from '@invite/shared';
-import { envelopeCover, envelopeNotes, filterPlaces, togglePlace } from './places.js';
+import { envelopeCover, envelopeNotes, filterPlaces, placeListAddress, togglePlace } from './places.js';
 
 const place = (id: string, patch: Partial<PlaceWithCandidates> = {}): PlaceWithCandidates => ({
   id, name: 'Кофейня', address: '', district: 'Центр', category: 'Coffee shop',
@@ -15,6 +15,13 @@ it('preloads the same original cover shown on the ready screen, following select
   expect(envelopeCover([place('empty'), photoPlace])).toEqual({ place: photoPlace, src: original });
   expect(envelopeCover([place('empty')]).src).toBeNull();
   expect(envelopeCover([])).toEqual({ place: undefined, src: null });
+});
+
+it('hides a trailing city in the place list without losing a house number', () => {
+  expect(placeListAddress('2 Manezhnyy Lane, Saint Petersburg')).toBe('2 Manezhnyy Lane');
+  expect(placeListAddress('Лялин переулок, 5 с1, Москва')).toBe('Лялин переулок, 5 с1');
+  expect(placeListAddress('Лялин переулок, 5 с1')).toBe('Лялин переулок, 5 с1');
+  expect(placeListAddress('Moscow')).toBe('Moscow');
 });
 
 describe('выбор мест', () => {

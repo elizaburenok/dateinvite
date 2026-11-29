@@ -9,7 +9,7 @@ import { GlassButton } from '../components/GlassButton.js';
 import libraryPlus from '../assets/places-feed/library-add-plus.svg';
 import libraryCross from '../assets/places-feed/library-close-cross.svg';
 import { PlaceThumb } from '../components/PlaceThumb.js';
-import { envelopeCover } from '../lib/places.js';
+import { envelopeCover, placeListAddress } from '../lib/places.js';
 import closeCross from '../assets/places-feed/close-cross.svg';
 
 type FeedEntry = 'create' | 'library';
@@ -175,7 +175,7 @@ export function PlacesFeed({
                   </span>
                   <span className="places-feed__identity">
                     <span className="places-feed__name">{place.name}</span>
-                    <span className="places-feed__address">{place.address || 'No address provided'}</span>
+                    <span className="places-feed__address">{placeListAddress(place.address) || 'No address provided'}</span>
                   </span>
                   {selecting && canPick && <span className={`places-feed__check${picked ? ' places-feed__check--picked' : ''}`} aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">

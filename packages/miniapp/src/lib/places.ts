@@ -9,6 +9,13 @@ export function envelopeCover(chosen: PlaceWithCandidates[]) {
   return { place, src: photo ? originalPhotoUrl(photo) : null };
 }
 
+/** Hide a trailing city in place rows while keeping a comma before a house number. */
+export function placeListAddress(address: string): string {
+  const cut = address.lastIndexOf(',');
+  if (cut === -1 || /\d/.test(address.slice(cut + 1))) return address;
+  return address.slice(0, cut).trim() || address;
+}
+
 export interface FeedFilters {
   q?: string;
   district?: string;
