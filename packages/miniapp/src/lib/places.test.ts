@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaceWithCandidates } from '@invite/shared';
-import { envelopeNotes, filterPlaces, togglePlace } from './places.js';
+import { envelopeCover, envelopeNotes, filterPlaces, togglePlace } from './places.js';
 
 const place = (id: string, patch: Partial<PlaceWithCandidates> = {}): PlaceWithCandidates => ({
   id, name: 'Кофейня', address: '', district: 'Центр', category: 'Coffee shop',
   tags: ['Утро'], note: 'Библиотечная заметка', source: 'manual', enrichment_status: 'resolved',
   photos: [], photo_url: null, lat: null, lng: null, maps_url: null,
   rating: null, hours: null, created_at: '', candidates: [], ...patch,
+});
+
+it('preloads the same original cover shown on the ready screen, following selection order', () => {
+  const original = '/media/0123456789abcdef0123456789abcdef.jpg';
+  const photoPlace = place('photo', { photos: [`${original}.halftone-0123456789abcdef.png`] });
+  expect(envelopeCover([place('empty'), photoPlace])).toEqual({ place: photoPlace, src: original });
+  expect(envelopeCover([place('empty')]).src).toBeNull();
+  expect(envelopeCover([])).toEqual({ place: undefined, src: null });
 });
 
 describe('выбор мест', () => {

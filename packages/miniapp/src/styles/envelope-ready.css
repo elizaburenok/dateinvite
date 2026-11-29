@@ -8,7 +8,6 @@
 .envelope-ready {
   --envelope-screen-in: 300ms;
   --envelope-text-in: 520ms;
-  --envelope-card-wait: 400ms;
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -42,15 +41,14 @@
 }
 .envelope-ready__art {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--invite-space-16);
   width: 100%;
+  aspect-ratio: 1.35;
   isolation: isolate;
 }
 .envelope-ready__title {
-  order: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   width: 100%;
   margin: 0;
   font-weight: 500;
@@ -59,6 +57,8 @@
   color: var(--invite-primitive-secondary);
 }
 .envelope-ready__title svg {
+  position: absolute;
+  left: 0;
   width: 100%;
   height: auto;
   aspect-ratio: 3.8;
@@ -66,7 +66,12 @@
   fill: currentColor;
   filter: drop-shadow(0 3px 5px rgb(85 85 70 / .09));
 }
+.envelope-ready__title svg:first-child { top: 0; }
+.envelope-ready__title svg:last-child { bottom: 0; }
 .envelope-ready__card {
+  position: absolute;
+  top: 25%;
+  left: 28%;
   width: 44%;
   aspect-ratio: 1.35;
   overflow: hidden;
@@ -80,6 +85,12 @@
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
+  background: var(--invite-bg-library);
+}
+.envelope-ready__card .thumb--empty {
+  display: grid;
+  place-items: center;
+  color: var(--invite-primitive-secondary);
 }
 .envelope-ready__copy.glass-button.glass-button--frost {
   --glass-surface: rgb(197 197 197 / .3);
@@ -119,11 +130,7 @@
     animation: envelope-ready-screen-in var(--envelope-screen-in) cubic-bezier(.4,0,.6,1) both;
   }
   .envelope-ready__content {
-    animation: envelope-ready-in var(--envelope-text-in) cubic-bezier(.4,0,.6,1) var(--envelope-screen-in) both;
-  }
-  .envelope-ready__card {
-    animation: envelope-ready-card-in 360ms ease-out
-      calc(var(--envelope-screen-in) + var(--envelope-text-in) + var(--envelope-card-wait)) both;
+    animation: envelope-ready-in var(--envelope-text-in) cubic-bezier(.4,0,.6,1) both;
   }
   .envelope-ready--closing {
     animation: envelope-ready-out 220ms cubic-bezier(.32,0,.67,1) both;
@@ -136,10 +143,6 @@
 @keyframes envelope-ready-screen-in {
   from { opacity: 0; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); }
   to { opacity: 1; backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); }
-}
-@keyframes envelope-ready-card-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 @keyframes envelope-ready-out {
   from { opacity: 1; }

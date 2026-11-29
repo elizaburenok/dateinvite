@@ -4,7 +4,7 @@ import { api, ApiError } from '../api.js';
 import { Button } from '../components/Button.js';
 import { GlassButton } from '../components/GlassButton.js';
 import { PlaceThumb } from '../components/PlaceThumb.js';
-import { envelopeNotes } from '../lib/places.js';
+import { envelopeCover, envelopeNotes } from '../lib/places.js';
 import { haptic } from '../telegram.js';
 import '../styles/envelope-ready.css';
 
@@ -29,7 +29,7 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
   const [entered, setEntered] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const copyLabel = copied ? 'Link copied' : !link && !error ? 'Preparing link…' : 'Copy Link';
-  const place = chosen.find(item => item.photo_url || item.photos.length) ?? chosen[0];
+  const { place, src: coverSrc } = envelopeCover(chosen);
 
   useEffect(() => {
     const overflow = document.body.style.overflow;
@@ -120,11 +120,13 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
       <div className="envelope-ready__art">
         <h1 className="envelope-ready__title" aria-label="Envelope is ready">
           {['Envelope', 'is ready'].map(line => <svg key={line} viewBox="0 0 380 100" width="380" height="100" aria-hidden="true">
-            <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle" stroke="#f8f7ed" strokeWidth="16" strokeLinejoin="round" paintOrder="stroke fill">{line}</text>
+            {/* Separate outline and fill so WebKit cannot paint a glyph's stroke over its neighbour. */}
+            <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle" fill="none" stroke="#f8f7ed" strokeWidth="16" strokeLinejoin="round">{line}</text>
+            <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle">{line}</text>
           </svg>)}
         </h1>
         {place && <div className="envelope-ready__card" aria-hidden="true">
-          <PlaceThumb src={place.photo_url ?? place.photos[0] ?? null} name={place.name} seed={place.id} size="lg" />
+          <PlaceThumb src={coverSrc} name={place.name} seed={place.id} size="lg" priority />
         </div>}
       </div>
       <GlassButton className="envelope-ready__copy glass-button--frost" disabled={!link || copying}

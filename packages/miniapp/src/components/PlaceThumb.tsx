@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 /** The placeholder color is derived from the place, as on the guest page. */
 function hueOf(seed: string): number {
   let hash = 0;
@@ -10,13 +12,17 @@ interface PlaceThumbProps {
   name: string;
   seed: string;
   size?: 'sm' | 'lg';
+  priority?: boolean;
 }
 
-export function PlaceThumb({ src, name, seed, size = 'sm' }: PlaceThumbProps) {
+export function PlaceThumb({ src, name, seed, size = 'sm', priority = false }: PlaceThumbProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const className = `thumb thumb--${size}`;
   const previewSrc = src ?? (import.meta.env.DEV ? demoPhotos[hueOf(seed) % demoPhotos.length] : null);
-  if (previewSrc) {
-    return <img className={className} src={previewSrc} alt="" loading="lazy" aria-hidden="true" />;
+  if (previewSrc && failedSrc !== previewSrc) {
+    return <img className={className} src={previewSrc} alt="" loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'} decoding="async" aria-hidden="true"
+      onError={() => setFailedSrc(previewSrc)} />;
   }
   return (
     <div
