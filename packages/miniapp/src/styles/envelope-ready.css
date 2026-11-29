@@ -105,6 +105,7 @@
   color: var(--invite-primitive-primary);
   font-size: 16px;
   font-weight: 600;
+  opacity: 1;
 }
 .envelope-ready__copy.glass-button.glass-button--frost:disabled {
   opacity: 1;
@@ -146,9 +147,6 @@
   .envelope-ready:not(.envelope-ready--closing) .envelope-ready__second-line {
     animation: envelope-ready-line-in 400ms 800ms cubic-bezier(.22,.7,.2,1) both;
   }
-  .envelope-ready:not(.envelope-ready--closing) .envelope-ready__copy {
-    animation: envelope-ready-copy-reveal 1ms 1120ms steps(1, end) both;
-  }
   .envelope-ready--closing {
     animation: envelope-ready-out 220ms cubic-bezier(.32,0,.67,1) both;
     pointer-events: none;
@@ -172,10 +170,6 @@
 @keyframes envelope-ready-line-in {
   from { opacity: 0; transform: translateY(var(--invite-space-12)); }
   to { opacity: 1; transform: translateY(0); }
-}
-@keyframes envelope-ready-copy-reveal {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 @keyframes envelope-ready-card-in {
   from { opacity: 0; transform: translateY(var(--invite-space-16)) rotate(3deg) scale(.92); }
