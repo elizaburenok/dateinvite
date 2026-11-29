@@ -30,11 +30,10 @@ function placeTilts(places: GuestPlace[]): number[] {
   return tilts;
 }
 
-export function RecipientFeed({ places, active, readOnly, transitionPlaceId, onSelect }: {
+export function RecipientFeed({ places, active, readOnly, onSelect }: {
   places: GuestPlace[];
   active: boolean;
   readOnly: boolean;
-  transitionPlaceId?: string | null;
   onSelect(id: string): void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -120,8 +119,7 @@ export function RecipientFeed({ places, active, readOnly, transitionPlaceId, onS
     <ul className="recipient-feed__list">
       {places.map(place => <li key={place.id} className="recipient-feed__row">
         <div className="recipient-feed__place">
-          <div className="recipient-feed__photo"
-            style={transitionPlaceId === place.id ? { viewTransitionName: 'selected-place-photo' } : undefined}>
+          <div className="recipient-feed__photo">
             <PhotoFrame photos={place.photos.slice(0, 1)} alt={place.name} seed={place.id} category={place.category} />
           </div>
           <h2 className="recipient-feed__name"><OutlinedText text={place.name} /></h2>

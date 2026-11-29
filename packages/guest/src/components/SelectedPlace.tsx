@@ -23,14 +23,12 @@ export function SelectedPlace({ place, sending, onBack, appStyle }: SelectedPlac
         {(place.address || place.district) && <p><OutlinedText text={place.address || place.district || ''} /></p>}
       </header> : <SelectedPlaceHeading name={place.name} address={place.address || place.district} />}
       <div className="selected-place__card">
-        <div className="selected-place__photo"
-          style={appStyle ? { viewTransitionName: 'selected-place-photo' } : undefined}>
+        <div className="selected-place__photo">
           <PhotoFrame key={place.id} photos={place.photos.slice(0, 1)} alt={place.name}
             seed={place.id} category={place.category} />
         </div>
         {place.note && (
-          <div className="selected-place__caption"
-            style={appStyle ? { viewTransitionName: 'selected-place-caption' } : undefined}>
+          <div className="selected-place__caption">
             <h2>Note from Eliza</h2>
             <p>{place.note}</p>
           </div>

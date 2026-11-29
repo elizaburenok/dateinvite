@@ -30,10 +30,8 @@
   width: var(--photo-width);
   transform: scale(var(--card-scale, var(--rest-scale))) rotate(var(--card-tilt, 0deg));
   color: var(--look-text, var(--invite-primitive-primary));
-  transition: opacity 180ms ease;
-}
-@media (hover: hover) {
-  .recipient-feed__place:has(.recipient-feed__choose):hover { opacity: .8; }
+  /* Safari otherwise paints a rectangular highlight around the tilted card. */
+  -webkit-tap-highlight-color: transparent;
 }
 .recipient-feed__photo {
   position: relative;

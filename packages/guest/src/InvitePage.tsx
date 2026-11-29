@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import type { AnswerResponse, InviteResponse } from '@invite/shared';
 import { AnswerError } from './api.js';
 import { LensFilter } from './components/LensFilter.js';
@@ -43,7 +42,6 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate, previewPlaceId }
   const reducedMotion = usePrefersReducedMotion();
 
   const [selected, setSelected] = useState<string | null>(invite.answer?.chosen_place_id ?? (invite.places.some(place => place.id === previewPlaceId) ? previewPlaceId! : null));
-  const [transitionPlaceId, setTransitionPlaceId] = useState<string | null>(selected);
   const selectedPlace = invite.places.find((place) => place.id === selected);
   // Note необязательна: пустую отправка превращает в null. Готовые фразы,
   // которыми она набирается в один тап, живут в самом поле (NoteComposer).
@@ -83,19 +81,10 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate, previewPlaceId }
   }
 
   function changeSelection(id: string | null) {
-    if (!modern || reducedMotion || !document.startViewTransition) {
-      setSelected(id);
-      setError(null);
-      return;
-    }
-    // The source and destination photos share one name during the snapshot.
-    if (id) flushSync(() => setTransitionPlaceId(id));
-    document.startViewTransition(() => {
-      flushSync(() => {
-        setSelected(id);
-        setError(null);
-      });
-    });
+    // Switch screens directly: snapshot blending darkens the animated backdrop
+    // and lifts the selected photo above both screens during navigation.
+    setSelected(id);
+    setError(null);
   }
 
   useEffect(() => {
@@ -216,7 +205,6 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate, previewPlaceId }
             )}
             {modern || state === 'open' || state === 'dealing' ? (
               <RecipientFeed places={invite.places} active={!picking}
-                transitionPlaceId={transitionPlaceId}
                 readOnly={readOnly} onSelect={toggle} />
             ) : entry === 'pile' && invite.places[0] && (
               <div className="guest-pile-cover" aria-hidden="true" inert>

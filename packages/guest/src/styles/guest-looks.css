@@ -39,7 +39,7 @@
   background: radial-gradient(ellipse at 12% 34%, #f4dce5, transparent 65%), linear-gradient(145deg, #faf7f4, #f4ebef 60%, #eeeaf0);
 }
 .guest-experience[data-look] .page[data-picking] {
-  padding-top: max(var(--invite-space-48), env(safe-area-inset-top));
+  padding-top: max(var(--invite-space-24), env(safe-area-inset-top));
   padding-bottom: max(var(--invite-space-32), env(safe-area-inset-bottom));
 }
 .guest-experience[data-look] .page[data-picking] > .reveal { width: min(380px, 100%); }
@@ -47,6 +47,7 @@
   width: min(260px, calc(100% - 80px));
   margin: 0 auto;
   text-align: center;
+  translate: 0 var(--invite-space-6);
 }
 .selected-place__heading--app h1 {
   margin: 0;
