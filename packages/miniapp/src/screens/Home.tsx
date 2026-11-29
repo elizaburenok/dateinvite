@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import type { PlaceWithCandidates } from '@invite/shared';
 import { LibraryStack } from '../components/LibraryStack.js';
-import { PlaceThumb } from '../components/PlaceThumb.js';
+import { homePhotos } from '../lib/home-photos.js';
 import { GlassButton } from '../components/GlassButton.js';
 import fallbackPhoto from '../assets/places-feed/preview-first.jpg';
 import '../styles/home.css';
@@ -8,23 +9,30 @@ import '../styles/home.css';
 interface HomeProps {
   latestPlace: PlaceWithCandidates | null;
   previousPlace?: PlaceWithCandidates | null;
+  places?: PlaceWithCandidates[];
   onCreateEnvelope(): void;
   onOpenLibrary(): void;
 }
 
 /** Live saved-place photo and the existing library/invitation entry points. */
-export function Home({ latestPlace, previousPlace = null, onCreateEnvelope, onOpenLibrary }: HomeProps) {
+export function Home({ latestPlace, previousPlace = null, places, onCreateEnvelope, onOpenLibrary }: HomeProps) {
+  const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
+  const photos = homePhotos(places ?? [latestPlace, previousPlace].filter((place): place is PlaceWithCandidates => Boolean(place)));
+  const photo = [...photos, fallbackPhoto].find(url => !failedPhotos.includes(url));
+  const originalPlace = (place: PlaceWithCandidates | null) => place
+    ? { ...place, photo_url: homePhotos([place])[0] ?? null }
+    : null;
   return (
     <main className="home">
       <section className="home__photo-card" aria-label="Places and invitations">
         <div className="home__photo" aria-hidden="true">
-          <PlaceThumb src={latestPlace?.photo_url ?? previousPlace?.photo_url ?? fallbackPhoto}
-            name={latestPlace?.name ?? ''} seed={latestPlace?.id ?? 'home'} size="lg" />
+          {photo && <img key={photo} className="thumb thumb--lg" src={photo} alt=""
+            onError={() => setFailedPhotos(current => [...current, photo])} />}
         </div>
         <button className="home__saved-places home__library-sheet glass-button glass-button--frost" type="button"
           onClick={onOpenLibrary} aria-label="Open place library" aria-haspopup="dialog">
           <span className="home__saved-stack">
-            <LibraryStack place={latestPlace} previousPlace={previousPlace} label="Café" pinkLabel />
+            <LibraryStack place={originalPlace(latestPlace)} previousPlace={originalPlace(previousPlace)} label="Café" pinkLabel />
           </span>
           <span className="glass-button__label">My places</span>
         </button>

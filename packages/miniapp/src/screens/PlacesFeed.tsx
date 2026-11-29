@@ -9,6 +9,7 @@ import { GlassButton } from '../components/GlassButton.js';
 import libraryPlus from '../assets/places-feed/library-add-plus.svg';
 import libraryCross from '../assets/places-feed/library-close-cross.svg';
 import { PlaceThumb } from '../components/PlaceThumb.js';
+import { envelopeCover } from '../lib/places.js';
 import closeCross from '../assets/places-feed/close-cross.svg';
 
 type FeedEntry = 'create' | 'library';
@@ -67,6 +68,15 @@ export function PlacesFeed({
   }, [tagMenuOpen]);
   const closeSheet = usePlacesSheetMotion(dialogRef, onClose);
   const selecting = entry === 'create';
+  const { src: coverSrc } = envelopeCover(selection.map(id => places.find(place => place.id === id))
+    .filter((place): place is PlaceWithCandidates => Boolean(place)));
+  useEffect(() => {
+    if (!selecting || !coverSrc) return;
+    const image = new Image();
+    image.fetchPriority = 'high';
+    image.src = coverSrc;
+    void image.decode().catch(() => { /* The final card handles unavailable photos. */ });
+  }, [selecting, coverSrc]);
   useSmoothWheelScroll(listRef, !suspended, visiblePlaces, 55);
 
   const handleClose = () => closeSheet();

@@ -129,6 +129,7 @@ export function App() {
       {view === 'home' && (
         <div inert={Boolean(feedEntry) || composing || editingPhotoStyle}>
           <Home
+            places={places.places}
             latestPlace={places.places[0] ?? null}
             previousPlace={places.places[1] ?? null}
             onCreateEnvelope={() => openFeed('create')}

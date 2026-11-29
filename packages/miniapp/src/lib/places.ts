@@ -1,5 +1,13 @@
 import type { PlaceWithCandidates } from '@invite/shared';
 import { ENVELOPE_MAX_PLACES } from '@invite/shared/constants';
+import { originalPhotoUrl } from './home-photos.js';
+
+/** Use the same original for selection-time preloading and the final card. */
+export function envelopeCover(chosen: PlaceWithCandidates[]) {
+  const place = chosen.find(item => item.photo_url || item.photos.length) ?? chosen[0];
+  const photo = place?.photo_url || place?.photos[0];
+  return { place, src: photo ? originalPhotoUrl(photo) : null };
+}
 
 export interface FeedFilters {
   q?: string;

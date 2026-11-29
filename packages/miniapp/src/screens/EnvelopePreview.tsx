@@ -167,7 +167,7 @@ export function EnvelopePreview({ chosen, notes, hostNote, onCancel, onDone, sen
         event.preventDefault(); first?.focus();
       }
     }}>
-    <PastelBackground paused={sharing || Boolean(editing)} />
+    <PastelBackground />
     <div className="envelope-preview__content" inert={sharing || Boolean(editing)}>
       <Button iconOnly size="small" className="envelope-preview__back" aria-label="Back to places"
         disabled={busy} onClick={onCancel}>
