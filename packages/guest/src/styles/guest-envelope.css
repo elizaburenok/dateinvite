@@ -35,6 +35,9 @@ body:has(.guest-experience)::before { display: none; }
 }
 .guest-pile-cover .card { height: var(--card-h); }
 .guest-experience .selected-place { animation: none; }
+/* The moving photo stays below the host's note in the live page. */
+.guest-experience .selected-place__photo { z-index: 0; }
+.guest-experience .selected-place__caption { z-index: 2; }
 .guest-experience .selected-place__back { -webkit-tap-highlight-color: transparent; }
 .guest-envelope__footer {
   position: absolute;

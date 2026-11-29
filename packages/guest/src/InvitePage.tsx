@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { animatePhotoFrom, readPhotoPosition } from './lib/photo-transition.js';
 import type { AnswerResponse, InviteResponse } from '@invite/shared';
 import { AnswerError } from './api.js';
 import { LensFilter } from './components/LensFilter.js';
@@ -49,6 +51,13 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate, previewPlaceId }
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const page = useRef<HTMLElement>(null);
+  const photoAnimation = useRef<Animation | undefined>(undefined);
+
+  useEffect(() => () => photoAnimation.current?.cancel(), []);
+  useEffect(() => {
+    if (reducedMotion) photoAnimation.current?.cancel();
+  }, [reducedMotion]);
 
   // Истёкшее приглашение и просьбу не анимировать открываем сразу: в первом
   // случае распечатывать нечего, во втором человек попросил не двигать интерфейс.
@@ -81,10 +90,20 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate, previewPlaceId }
   }
 
   function changeSelection(id: string | null) {
-    // Switch screens directly: snapshot blending darkens the animated backdrop
-    // and lifts the selected photo above both screens during navigation.
-    setSelected(id);
-    setError(null);
+    const feedPhoto = (placeId: string | null) => placeId
+      ? page.current?.querySelector<HTMLElement>(`[data-place-id="${CSS.escape(placeId)}"] .recipient-feed__photo`)
+      : null;
+    const source = id ? feedPhoto(id) : page.current?.querySelector<HTMLElement>('.selected-place__photo');
+    // Capture an interrupted animation before cancelling it to avoid a jump.
+    const from = modern && !reducedMotion && source ? readPhotoPosition(source) : null;
+    photoAnimation.current?.cancel();
+    const previous = selected;
+    flushSync(() => {
+      setSelected(id);
+      setError(null);
+    });
+    const destination = id ? page.current?.querySelector<HTMLElement>('.selected-place__photo') : feedPhoto(previous);
+    photoAnimation.current = from && destination ? animatePhotoFrom(destination, from) : undefined;
   }
 
   useEffect(() => {
@@ -149,6 +168,7 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate, previewPlaceId }
   return (
     <>
       <main
+        ref={page}
         className={modern ? "page guest-envelope envelope-scene" : "page"}
         data-place-count={invite.places.length}
         style={modern ? { "--preview-items": Math.min(invite.places.length, 4) } as React.CSSProperties : undefined}

@@ -51,12 +51,12 @@
   z-index: 1;
   width: 100%;
   margin: 0;
-  font-weight: 500;
   line-height: 1;
   text-align: center;
   color: var(--invite-primitive-secondary);
 }
 .envelope-ready__title svg, .envelope-ready__second-line {
+  font-weight: 500;
   position: absolute;
   left: 0;
   width: 100%;
