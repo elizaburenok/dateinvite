@@ -210,10 +210,25 @@
   .guest-experience[data-look] .page[data-picking] .selected-place { margin-bottom: var(--invite-space-32); }
 }
 @media (max-width: 600px) {
+  /* Match Safari's theme-color at the edge, then blend into the moving texture.
+     This sits above both the static poster and canvas, whose top edge is blue. */
+  .guest-experience[data-look='glass']::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: calc(env(safe-area-inset-top) + var(--invite-space-48));
+    background: linear-gradient(to bottom,
+      var(--c-wallpaper) calc(env(safe-area-inset-top) + var(--invite-space-12)),
+      transparent 100%);
+    pointer-events: none;
+  }
+
   /* The selected-place rules otherwise turn the phone sheet back into a narrow in-flow field. */
   .guest-experience[data-look] .page[data-picking] .note {
     position: fixed;
-    inset: auto 0 var(--keyboard-offset, 0px);
+    inset: var(--visible-viewport-bottom, 100%) 0 auto;
+    translate: 0 -100%;
     z-index: 60;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 44px;
@@ -226,6 +241,9 @@
     border-radius: var(--look-radius) var(--look-radius) 0 0;
     box-sizing: border-box;
     overflow-y: auto;
+  }
+  .guest-experience[data-look] .page[data-picking] .note[data-keyboard-open] {
+    padding-bottom: var(--invite-space-12);
   }
   .guest-experience[data-look] .page[data-picking] .note:focus-within {
     background: var(--look-field-focused);
@@ -270,7 +288,8 @@
 
 @media (max-width: 600px) and (pointer: fine) {
   .guest-experience[data-look] .page[data-picking] .note--keyboard-preview {
-    bottom: calc(var(--keyboard-offset, 0px) + 300px);
+    top: calc(var(--visible-viewport-bottom, 100%) - 300px);
+    padding-bottom: var(--invite-space-12);
   }
 
   .keyboard-preview {

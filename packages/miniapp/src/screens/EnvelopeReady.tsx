@@ -119,15 +119,19 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
     <div className="envelope-ready__content">
       <div className="envelope-ready__art">
         <h1 className="envelope-ready__title" aria-label="Envelope is ready">
-          {['Envelope', 'is ready'].map(line => <svg key={line} viewBox="0 0 380 100" width="380" height="100" aria-hidden="true">
+          <svg viewBox="0 0 380 100" width="380" height="100" aria-hidden="true">
             {/* Separate outline and fill so WebKit cannot paint a glyph's stroke over its neighbour. */}
-            <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle" fill="none" stroke="#f8f7ed" strokeWidth="16" strokeLinejoin="round">{line}</text>
-            <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle">{line}</text>
-          </svg>)}
+            <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle" fill="none" stroke="#f8f7ed" strokeWidth="16" strokeLinejoin="round">Envelope</text>
+            <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle">Envelope</text>
+          </svg>
         </h1>
         {place && <div className="envelope-ready__card" aria-hidden="true">
           <PlaceThumb src={coverSrc} name={place.name} seed={place.id} size="lg" priority />
         </div>}
+        <svg className="envelope-ready__second-line" viewBox="0 0 380 100" width="380" height="100" aria-hidden="true">
+          <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle" fill="none" stroke="#f8f7ed" strokeWidth="16" strokeLinejoin="round">is ready</text>
+          <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle">is ready</text>
+        </svg>
       </div>
       <GlassButton className="envelope-ready__copy glass-button--frost" disabled={!link || copying}
         aria-label={copyLabel} aria-busy={!link && !error || copying} onClick={() => void copy()}>

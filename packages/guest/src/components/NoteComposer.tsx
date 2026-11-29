@@ -99,25 +99,34 @@ export function NoteComposer({
     return () => observer.disconnect();
   }, [value, ghost, showExample]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const viewport = window.visualViewport;
     const form = field.current?.closest('form');
     if (!open || !viewport || !form) return;
     const fitKeyboard = () => {
-      const offset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
-      form.style.setProperty('--keyboard-offset', `${offset}px`);
+      // Anchor to the visible bottom directly. iOS can include the home-indicator
+      // inset in innerHeight but not in the fixed-position containing block;
+      // subtracting from innerHeight then applying bottom counts that inset twice.
+      const bottom = viewport.height + viewport.offsetTop;
+      form.style.setProperty('--visible-viewport-bottom', `${bottom}px`);
       form.style.setProperty('--visible-viewport-height', `${viewport.height}px`);
+      const keyboardOpen = focused && viewport.scale === 1
+        && document.documentElement.clientHeight - viewport.height > 120;
+      form.toggleAttribute('data-keyboard-open', keyboardOpen);
     };
     fitKeyboard();
     viewport.addEventListener('resize', fitKeyboard);
     viewport.addEventListener('scroll', fitKeyboard);
+    window.addEventListener('resize', fitKeyboard);
     return () => {
       viewport.removeEventListener('resize', fitKeyboard);
       viewport.removeEventListener('scroll', fitKeyboard);
-      form.style.removeProperty('--keyboard-offset');
+      window.removeEventListener('resize', fitKeyboard);
+      form.style.removeProperty('--visible-viewport-bottom');
       form.style.removeProperty('--visible-viewport-height');
+      form.removeAttribute('data-keyboard-open');
     };
-  }, [open]);
+  }, [open, focused]);
 
   // Печатная машинка. Один рекурсивный таймер вместо интервала: паузы между
   // буквой, концом фразы и её стиранием разной длины, интервалом их не свести.

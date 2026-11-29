@@ -26,9 +26,11 @@ export function App() {
   const demo = isDemo();
   const entry = entryFromLocation();
   const [look, setLook] = useState(() => lookFromSearch(window.location.search));
+  const [backgroundReady, setBackgroundReady] = useState(false);
   const showStyles = demo && new URLSearchParams(window.location.search).has('styles');
   const previewPlaceId = demo ? new URLSearchParams(window.location.search).get('place') : null;
   function changeLook(next: GuestLook) {
+    if (next !== look) setBackgroundReady(false);
     setLook(next);
     const url = new URL(window.location.href);
     url.searchParams.set('look', next);
@@ -66,12 +68,10 @@ export function App() {
     };
   }, [token, demo]);
 
-  // Show the same static background while the invitation data is loading.
+  // Keep a neutral surface until the data and complete background are ready.
   if (state.kind === 'loading') {
     return entry === 'scene'
-      ? <div className="guest-experience" data-look={look}>
-          {look === 'glass' && <PastelBackground />}
-        </div>
+      ? <div className="guest-experience" data-look={look} aria-busy="true" />
       : <main className="page page--center" />;
   }
 
@@ -90,16 +90,18 @@ export function App() {
 
   return (
     <div className={entry === 'scene' ? 'guest-experience' : undefined}
+      aria-busy={entry === 'scene' && look === 'glass' && !backgroundReady || undefined}
       data-look={entry === 'scene' ? look : undefined} data-style-preview={showStyles || undefined}>
-      {entry === 'scene' && look === 'glass' && <PastelBackground />}
-      <InvitePage
+      {entry === 'scene' && look === 'glass' && <PastelBackground
+        paused={state.invite.answer !== null} onReady={() => setBackgroundReady(true)} />}
+      {(entry !== 'scene' || look !== 'glass' || backgroundReady) && <InvitePage
         key={resetKey}
         invite={state.invite}
         entry={entry}
         previewPlaceId={resetKey === 0 ? previewPlaceId : null}
         onSubmit={demo ? answerLocally : (placeId, message) => sendAnswer(token!, placeId, message)}
         onUpdate={updateInvite(setState)}
-      />
+      />}
       {showStyles && <StylePicker look={look} onChange={changeLook} onReset={resetScenario} />}
     </div>
   );
