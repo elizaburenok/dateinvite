@@ -31,6 +31,7 @@
 }
 .envelope-ready__content {
   position: relative;
+  top: calc(-1 * var(--invite-space-32));
   flex: none;
   margin: auto;
   display: flex;
@@ -42,13 +43,12 @@
 .envelope-ready__art {
   position: relative;
   width: 100%;
-  aspect-ratio: 1.35;
+  aspect-ratio: 1.55;
   isolation: isolate;
 }
 .envelope-ready__title {
   position: absolute;
   inset: 0;
-  z-index: 2;
   width: 100%;
   margin: 0;
   font-weight: 500;
@@ -66,11 +66,13 @@
   fill: currentColor;
   filter: drop-shadow(0 3px 5px rgb(85 85 70 / .09));
 }
-.envelope-ready__title svg:first-child { top: 0; }
-.envelope-ready__title svg:last-child { bottom: 0; }
+/* Keep the original compact collage and its three independently stacked layers. */
+.envelope-ready__title svg:first-child { top: 30%; z-index: 1; }
+.envelope-ready__title svg:last-child { top: 61%; z-index: 3; }
 .envelope-ready__card {
   position: absolute;
-  top: 25%;
+  top: 30%;
+  z-index: 2;
   left: 28%;
   width: 44%;
   aspect-ratio: 1.35;
@@ -123,7 +125,7 @@
   .envelope-ready {
     padding-bottom: calc(var(--invite-space-24) + env(safe-area-inset-bottom));
   }
-  .envelope-ready__content { width: min(100%, 300px); gap: var(--invite-space-24); }
+  .envelope-ready__content { top: 0; width: min(100%, 300px); gap: var(--invite-space-24); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .envelope-ready:not(.envelope-ready--closing) {
