@@ -117,7 +117,7 @@ export function RecipientFeed({ places, active, readOnly, onSelect }: {
   return <div ref={viewport} className="recipient-feed" tabIndex={0} role="region" aria-label="Choose a place"
     style={{ '--rest-scale': cardSpring.restScale } as React.CSSProperties}>
     <ul className="recipient-feed__list">
-      {places.map(place => <li key={place.id} className="recipient-feed__row">
+      {places.map(place => <li key={place.id} className="recipient-feed__row" data-place-id={place.id}>
         <div className="recipient-feed__place">
           <div className="recipient-feed__photo">
             <PhotoFrame photos={place.photos.slice(0, 1)} alt={place.name} seed={place.id} category={place.category} />
