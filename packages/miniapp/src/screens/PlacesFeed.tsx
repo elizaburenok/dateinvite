@@ -67,7 +67,6 @@ export function PlacesFeed({
   }, [tagMenuOpen]);
   const closeSheet = usePlacesSheetMotion(dialogRef, onClose);
   const selecting = entry === 'create';
-  const placeCount = `${selection.length} ${selection.length === 1 ? 'place' : 'places'}`;
   useSmoothWheelScroll(listRef, !suspended, visiblePlaces, 55);
 
   const handleClose = () => closeSheet();
@@ -187,8 +186,7 @@ export function PlacesFeed({
         )}
         {selecting && selection.length > 0 && (
           <GlassButton className="places-feed__create-action glass-button--frost" onClick={onNext}
-            aria-label={`Next, places added: ${selection.length}`}>
-            <span className="places-feed__added">{placeCount}</span>
+            aria-label={`Create envelope, places added: ${selection.length}`}>
             <span className={`places-feed__picked-stack${selection.length === 1 ? ' places-feed__picked-stack--single' : ''}`} aria-hidden="true">
               {selection.slice(-2).map((id) => {
                 const place = places.find((item) => item.id === id);
@@ -199,7 +197,7 @@ export function PlacesFeed({
                 </span>;
               })}
             </span>
-            <span className="places-feed__next">Next</span>
+            <span className="places-feed__next">Create envelope</span>
           </GlassButton>
         )}
       </div>

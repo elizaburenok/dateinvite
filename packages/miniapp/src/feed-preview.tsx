@@ -10,7 +10,7 @@ import { Home } from './screens/Home.js';
 import { PlacesFeed } from './screens/PlacesFeed.js';
 import { AddPlace } from './screens/AddPlace.js';
 import { PlaceDetail } from './screens/PlaceDetail.js';
-import { EnvelopePreview } from './screens/EnvelopePreview.js';
+import { EnvelopeReady } from './screens/EnvelopeReady.js';
 import firstPhoto from './assets/places-feed/preview-first.jpg';
 import secondPhoto from './assets/places-feed/preview-second.png';
 import { api, ApiError } from './api.js';
@@ -123,10 +123,10 @@ function FeedPreview() {
           onPickPlace={pick}
         />
       )}
-      {composing && <EnvelopePreview
+      {composing && <EnvelopeReady
         chosen={selection.map((id) => places.find((place) => place.id === id)).filter((place): place is PlaceWithCandidates => Boolean(place))}
         notes={notes} hostNote={hostNote} captions={captions}
-          onCaptionChange={(id, caption) => setCaptions(current => ({ ...current, [id]: caption }))} onCancel={() => setComposing(false)} onDone={close}
+          onCancel={() => setComposing(false)}
         sendingUnavailable={demoPlaces ? 'These are demo places. Open the app with your library to send an envelope.' : undefined} />}
       {addingPlace && (
         <AddPlace availableTags={[...new Set(places.flatMap((place) => place.tags))]}

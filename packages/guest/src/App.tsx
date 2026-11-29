@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import type { InviteResponse } from '@invite/shared';
 import { fetchInvite, sendAnswer, tokenFromLocation, type LoadState } from './api.js';
 import { InvitePage } from './InvitePage.js';
+import { StylePicker, lookFromSearch, type GuestLook } from './components/StylePicker.js';
+import './styles/guest-looks.css';
+import { PastelBackground } from './components/PastelBackground.js';
 import { WaxSeal } from './components/WaxSeal.js';
 import { DEMO_INVITE, isDemo } from './demo/fixture.js';
 import { entryFromLocation } from './entry.js';
@@ -22,6 +25,15 @@ export function App() {
   const token = tokenFromLocation();
   const demo = isDemo();
   const entry = entryFromLocation();
+  const [look, setLook] = useState(() => lookFromSearch(window.location.search));
+  const showStyles = demo && new URLSearchParams(window.location.search).has('styles');
+  const previewPlaceId = demo ? new URLSearchParams(window.location.search).get('place') : null;
+  function changeLook(next: GuestLook) {
+    setLook(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set('look', next);
+    window.history.replaceState(null, '', url);
+  }
   const [state, setState] = useState<LoadState>(
     demo ? { kind: 'ready', invite: DEMO_INVITE } : { kind: 'loading' },
   );
@@ -77,20 +89,19 @@ export function App() {
   }
 
   return (
-    <>
+    <div className={entry === 'scene' ? 'guest-experience' : undefined}
+      data-look={entry === 'scene' ? look : undefined} data-style-preview={showStyles || undefined}>
+      {entry === 'scene' && look === 'glass' && <PastelBackground paused={state.invite.answer !== null} />}
       <InvitePage
         key={resetKey}
         invite={state.invite}
         entry={entry}
+        previewPlaceId={resetKey === 0 ? previewPlaceId : null}
         onSubmit={demo ? answerLocally : (placeId, message) => sendAnswer(token!, placeId, message)}
         onUpdate={updateInvite(setState)}
       />
-      {demo && (
-        <button type="button" className="dev-reset" onClick={resetScenario}>
-          Start over
-        </button>
-      )}
-    </>
+      {showStyles && <StylePicker look={look} onChange={changeLook} onReset={resetScenario} />}
+    </div>
   );
 }
 

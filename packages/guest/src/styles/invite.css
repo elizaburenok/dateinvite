@@ -986,15 +986,22 @@ body {
 }
 
 h1.done__lettering {
+  --done-lettering-size: clamp(28px, 8vw, 45px);
   height: auto;
   margin: 0;
   color: var(--invite-primitive-primary);
   font-family: 'Inter Tight', sans-serif;
-  font-size: clamp(28px, 8vw, 45px);
-  font-weight: 600;
+  font-size: calc(var(--done-lettering-size) - 3px);
+  font-weight: 500;
   line-height: 1.08;
   letter-spacing: -.03em;
   text-align: center;
+}
+
+h1.done__lettering > .done__second {
+  --reply-opacity: .85;
+  font-size: calc(var(--done-lettering-size) * .6);
+  opacity: .85;
 }
 
 .notice__text,
@@ -1150,3 +1157,17 @@ h1.done__lettering {
     calc(var(--text-outline) * 0.707) calc(var(--text-outline) * -0.707) 0 currentColor,
     calc(var(--text-outline) * 0.924) calc(var(--text-outline) * -0.383) 0 currentColor;
 }
+
+.done[data-measuring] { visibility: hidden; }
+.done > .done__lettering { animation: none; }
+
+/* Reveal the two lines in reading order after the reply screen mounts. */
+@media (prefers-reduced-motion: no-preference) {
+  .done:not([data-measuring]) .done__first {
+    animation: reply-heading-in 340ms ease-out both;
+  }
+  .done:not([data-measuring]) .done__second {
+    animation: reply-heading-in 340ms ease-out 340ms both;
+  }
+}
+@keyframes reply-heading-in { from { opacity: 0; } to { opacity: var(--reply-opacity, 1); } }

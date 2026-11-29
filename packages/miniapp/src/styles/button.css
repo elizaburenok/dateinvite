@@ -82,6 +82,10 @@
 
 
 .glass-button.glass-button--frost {
+  --glass-rim: linear-gradient(145deg,
+    rgb(255 255 255 / var(--glass-rim-corner-alpha, .94)) 0%,
+    rgb(255 255 255 / .18) 50%,
+    rgb(255 255 255 / var(--glass-rim-corner-alpha, .94)) 100%);
   border: 0;
   color: var(--invite-primitive-inverse);
   box-shadow: 0 6px 20px rgb(240 240 239 / .36),
@@ -98,11 +102,7 @@
 .glass-button.glass-button--frost::after {
   inset: 0;
   padding: calc(var(--invite-space-2) / 2);
-  background: linear-gradient(180deg,
-    rgb(253 251 239 / .12) 0%,
-    rgb(253 251 239 / .76) 28%,
-    rgb(253 251 239 / .76) 72%,
-    rgb(253 251 239 / .12) 100%);
+  background: var(--glass-rim);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;

@@ -1,0 +1,73 @@
+/* Card centers are measured in this scrollport. The inner artwork scales and tilts. */
+.recipient-feed {
+  --photo-width: min(390px, 86vw, 65dvh);
+  --photo-height: calc(var(--photo-width) * 1022 / 1500);
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.recipient-feed::-webkit-scrollbar { display: none; }
+.recipient-feed__list {
+  margin: 0;
+  padding: calc(36dvh - var(--photo-height) / 2) 0 0;
+  list-style: none;
+}
+.recipient-feed__row {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-height: 40dvh;
+  padding-bottom: var(--invite-space-22);
+}
+.recipient-feed__list:has(.recipient-feed__row:only-child) { padding-top: calc(50dvh - var(--photo-height) / 2); }
+.recipient-feed__row:last-child { padding-bottom: max(var(--invite-space-38), calc(50dvh - var(--photo-height) / 2)); }
+.recipient-feed__row:only-child { padding-bottom: 0; }
+.recipient-feed__place {
+  position: relative;
+  width: var(--photo-width);
+  transform: scale(var(--card-scale, var(--rest-scale))) rotate(var(--card-tilt, 0deg));
+  color: var(--look-text, var(--invite-primitive-primary));
+  transition: opacity 180ms ease;
+}
+@media (hover: hover) {
+  .recipient-feed__place:has(.recipient-feed__choose):hover { opacity: .8; }
+}
+.recipient-feed__photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1500 / 1022;
+  border: .5px solid var(--look-edge, rgb(255 255 255 / .82));
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgb(65 65 55 / .10);
+}
+.recipient-feed__photo .photo { inset: 0; border-radius: inherit; }
+.recipient-feed__photo :is(.photo__scrim, .photo__dots) { display: none; }
+.recipient-feed__photo .photo--empty {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, hsl(var(--placeholder-hue) 30% 81%), hsl(var(--placeholder-hue) 20% 60%));
+}
+.recipient-feed__name {
+  margin: var(--invite-space-4) auto 0;
+  max-width: min(170px, 90%);
+  font: 500 24px/1.15 var(--font-card);
+  letter-spacing: -.035em;
+  text-align: center;
+}
+.recipient-feed__choose {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: 30px;
+  background: transparent;
+  cursor: pointer;
+}
+.recipient-feed__choose:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .recipient-feed__place { transform: none; transition: none; }
+  .recipient-feed__row { padding-bottom: max(var(--invite-space-38), calc(50dvh - var(--photo-height) / 2)); }
+}

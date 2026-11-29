@@ -42,7 +42,6 @@ export function PlaceCard({ place, selected, readOnly, onSelect }: PlaceCardProp
         alt={place.name}
         seed={place.id}
         category={place.category}
-        pinkOnHover={!readOnly && !selected}
       />
 
       {/* Note хоста временно снята с карточки — её новую подачу собираем

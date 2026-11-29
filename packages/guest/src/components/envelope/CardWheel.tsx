@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import type { GuestPlace } from '@invite/shared';
 import { PlaceCard } from '../PlaceCard.js';
 import { WheelCaption } from './WheelCaption.js';
+import { OutlinedText } from '../OutlinedText.js';
 import '../../styles/wheel-caption.css';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion.js';
 import type { EnvelopeState } from './Envelope.js';
@@ -14,6 +15,8 @@ interface CardWheelProps {
   onSelect(id: string): void;
   /** Cylinder radius in card heights; input and snap physics stay shared. */
   radiusRatio?: number;
+  /** Stable vertical rail, with the same scroll, touch and snap controls. */
+  layout?: 'cylinder' | 'rail';
   /** Optional host-preview timing; guest invitations retain their default. */
   dealDurationMs?: number;
   renderCardAction?(place: GuestPlace): ReactNode;
@@ -180,7 +183,7 @@ function easeDeal(k: number): number {
  * Всё положение — одно число `pos` (дробный индекс карточки в центре). Из него
  * paint() каждый кадр пишет карточкам трансформы, минуя состояние React.
  */
-export function CardWheel({ places, selected, readOnly, state, onSelect, radiusRatio = RADIUS, dealDurationMs = DEAL_MS, renderCardAction }: CardWheelProps) {
+export function CardWheel({ places, selected, readOnly, state, onSelect, radiusRatio = RADIUS, layout = 'cylinder', dealDurationMs = DEAL_MS, renderCardAction }: CardWheelProps) {
   const count = places.length;
   const dealt = state === 'dealing' || state === 'open';
   const reducedMotion = usePrefersReducedMotion();
@@ -308,8 +311,9 @@ export function CardWheel({ places, selected, readOnly, state, onSelect, radiusR
     // Высоту не читаем из layout каждый кадр (см. drumH выше) — берём из кэша,
     // а до первого замера падаем на offsetHeight, чтобы первый кадр был верным.
     const h = drumH.current || drum.offsetHeight || 1;
-    const R = radiusRatio * h;
-    const wp = warpPos(pos.current);
+    const rail = layout === 'rail';
+    const R = rail ? 0 : radiusRatio * h;
+    const wp = rail ? pos.current : warpPos(pos.current);
 
     /*
      * Шапка над барабаном. Ведёт её одно число --hero: 1 в покое (барабан стоит
@@ -323,7 +327,7 @@ export function CardWheel({ places, selected, readOnly, state, onSelect, radiusR
     if (!pageEl.current) pageEl.current = sceneRef.current?.closest<HTMLElement>('.page, [data-wheel-page]') ?? null;
     const page = pageEl.current;
     if (page) {
-      const hero = clamp(1 - pos.current / HERO_SPAN, 0, 1);
+      const hero = rail ? 0 : clamp(1 - pos.current / HERO_SPAN, 0, 1);
       // Пишем --hero только при реальной смене значения. За краем шапки (hero уже
       // 0) повтор той же записи заново инвалидировал стили и ресайзил активный
       // скроллер посреди нативной инерции — отсюда и рывки. Значения не меняем.
@@ -356,6 +360,19 @@ export function CardWheel({ places, selected, readOnly, state, onSelect, radiusR
       const dist = Math.abs(wp - i);
       const deg = (wp - i) * STEP * spread.current;
       const abs = Math.abs(deg);
+
+      if (rail) {
+        // Keep photos face-on and the axis fixed. Cylinder projection used to
+        // flatten the neighbours and move the entire scene on the first swipe.
+        const scale = 1 - Math.min(dist, 1.5) * 0.09;
+        el.style.visibility = dist < 2 ? 'visible' : 'hidden';
+        el.style.transform = `translateY(${((i - wp) * h * 1.35).toFixed(2)}px) scale(${scale.toFixed(4)})`;
+        el.style.setProperty('--wheel-scale', scale.toFixed(4));
+        el.style.zIndex = String(Math.round(300 - dist * 10));
+        el.style.opacity = clamp(2 - dist, 0, 1).toFixed(3);
+        if (abs < best) { best = abs; front = i; }
+        return;
+      }
 
       if (abs > CULL) {
         el.style.visibility = 'hidden';
@@ -406,7 +423,7 @@ export function CardWheel({ places, selected, readOnly, state, onSelect, radiusR
     });
 
     detent();
-  }, [detent, radiusRatio]);
+  }, [detent, radiusRatio, layout]);
 
   /* --- Пружина доводки до детента ------------------------------------------ */
 
@@ -556,7 +573,7 @@ export function CardWheel({ places, selected, readOnly, state, onSelect, radiusR
     };
     measure();
     paint();
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(() => { measure(); paint(); });
     ro.observe(drum);
     return () => ro.disconnect();
   }, [paint]);
@@ -821,6 +838,7 @@ export function CardWheel({ places, selected, readOnly, state, onSelect, radiusR
   return (
     <div
       className="wheel"
+      data-layout={layout}
       ref={sceneRef}
       data-dealt={dealt || undefined}
       data-focus={focused || undefined}
@@ -869,7 +887,9 @@ export function CardWheel({ places, selected, readOnly, state, onSelect, radiusR
                   <div className="wheel__shade" aria-hidden="true" />
                 </div>
               </div>
-            <WheelCaption name={place.name} visible={!focused} />
+            {layout === 'rail'
+              ? <h2 className="wheel__caption"><OutlinedText text={place.name} /></h2>
+              : <WheelCaption name={place.name} visible={!focused} />}
             </div>
           </div>
         ))}

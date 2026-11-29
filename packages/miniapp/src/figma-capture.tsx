@@ -8,7 +8,7 @@ import { Home } from './screens/Home.js';
 import { PlacesFeed } from './screens/PlacesFeed.js';
 import { AddPlace } from './screens/AddPlace.js';
 import { PlaceDetail } from './screens/PlaceDetail.js';
-import { EnvelopePreview } from './screens/EnvelopePreview.js';
+import { EnvelopeReady } from './screens/EnvelopeReady.js';
 import { PhotoEditor } from './screens/PhotoEditor.js';
 import { Envelopes } from './screens/Envelopes.js';
 import { Button } from './components/Button.js';
@@ -42,8 +42,8 @@ function Screen() {
       preview onClose={noop} onSaved={noop} onDeleted={noop} />}
     {screen === 'add' && <AddPlace availableTags={['Cafe', 'Breakfast']}
       preview onClose={noop} onCreated={noop} />}
-    {screen === 'preview' && <EnvelopePreview chosen={places.slice(0, 3)} notes={{}}
-      hostNote="" captions={{}} onCaptionChange={noop} onCancel={noop} onDone={noop}
+    {screen === 'preview' && <EnvelopeReady chosen={places.slice(0, 3)} notes={{}}
+      hostNote="" captions={{}} onCancel={noop}
       sendingUnavailable="Preview only" />}
     {screen === 'photo-editor' && <PhotoEditor sampleUrl={firstPhoto} onClose={noop} />}
   </div>;

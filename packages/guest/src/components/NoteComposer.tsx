@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from './envelope/usePrefersReducedMotion.js';
 import sendUrl from '../assets/selected-send.svg';
+import { flyPlane } from './planeFlight.js';
 import { isDemo } from '../demo/fixture.js';
 
 /** The design's prompt leads the existing rotating reply examples. */
@@ -13,7 +14,7 @@ interface NoteComposerProps {
   sending: boolean;
   error: string | null;
   onChange(value: string): void;
-  onSubmit(): void;
+  onSubmit(revealAt: Promise<void>): Promise<boolean>;
 }
 
 /** Reply and confirm the place in one step. The typewriter is only a hint;
@@ -30,9 +31,42 @@ export function NoteComposer({
   const example = useRef<HTMLSpanElement>(null);
   const reducedMotion = usePrefersReducedMotion();
 
+  const icon = useRef<HTMLImageElement>(null);
+  const submitting = useRef(false);
+  const [departing, setDeparting] = useState(false);
+
+  async function send() {
+    if (sending || submitting.current) return;
+    submitting.current = true;
+    setDeparting(true);
+    let flight: ReturnType<typeof flyPlane> | undefined;
+    let plane: HTMLImageElement | undefined;
+    const lastLine = icon.current?.closest('.page')?.querySelector('.done[data-measuring] span');
+    if (!reducedMotion && icon.current && lastLine) {
+      plane = document.createElement('img');
+      plane.src = sendUrl;
+      plane.className = 'reply-plane';
+      plane.alt = '';
+      plane.setAttribute('aria-hidden', 'true');
+      document.body.append(plane);
+      flight = flyPlane(plane, icon.current.getBoundingClientRect(), lastLine.getBoundingClientRect());
+    }
+    const revealAt = flight?.revealAt ?? Promise.resolve();
+    const sent = await onSubmit(revealAt);
+    if (sent) {
+      flight?.leave();
+    } else {
+      flight?.cancel();
+      plane?.remove();
+      submitting.current = false;
+      setDeparting(false);
+    }
+  }
+
   const [focused, setFocused] = useState(false);
   const [pressedStyle, setPressedStyle] = useState<'design' | 'warm' | 'rose' | 'ink'>('design');
   const showPressedDemo = isDemo() && new URLSearchParams(window.location.search).has('pressedDemo');
+  const showKeyboardPreview = isDemo() && new URLSearchParams(window.location.search).has('keyboardPreview');
   // Что сейчас «напечатано» в примере. Пустая строка — поле выглядит пустым.
   const [ghost, setGhost] = useState('');
 
@@ -72,6 +106,7 @@ export function NoteComposer({
     const fitKeyboard = () => {
       const offset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
       form.style.setProperty('--keyboard-offset', `${offset}px`);
+      form.style.setProperty('--visible-viewport-height', `${viewport.height}px`);
     };
     fitKeyboard();
     viewport.addEventListener('resize', fitKeyboard);
@@ -80,6 +115,7 @@ export function NoteComposer({
       viewport.removeEventListener('resize', fitKeyboard);
       viewport.removeEventListener('scroll', fitKeyboard);
       form.style.removeProperty('--keyboard-offset');
+      form.style.removeProperty('--visible-viewport-height');
     };
   }, [open]);
 
@@ -150,13 +186,14 @@ export function NoteComposer({
       </div>
     )}
     <form
-      className={`note${open ? ' note--open' : ''}`}
+      className={`note${open ? ' note--open' : ''}${showKeyboardPreview && focused ? ' note--keyboard-preview' : ''}`}
       data-pressed-style={pressedStyle}
+      data-departing={departing || undefined}
       inert={!open}
       aria-hidden={!open || undefined}
       onSubmit={(event) => {
         event.preventDefault();
-        onSubmit();
+        void send();
       }}
     >
       <label className="visually-hidden" htmlFor="guest-message">
@@ -184,6 +221,7 @@ export function NoteComposer({
           className="note__field"
           rows={1}
           maxLength={500}
+          enterKeyHint="send"
           // Плейсхолдер нужен только для фокуса на пустом поле: до фокуса его
           // закрывает пример, а показывать оба разом — двойная подсказка.
           placeholder={focused ? 'Write something…' : undefined}
@@ -198,18 +236,43 @@ export function NoteComposer({
           onKeyDown={(event) => {
             if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
             event.preventDefault();
-            onSubmit();
+            void send();
           }}
         />
       </div>
 
-      <button type="submit" className="note__send" disabled={sending}
+      <button type="submit" className="note__send" disabled={sending || departing}
+        data-departing={departing || undefined}
         aria-label={sending ? 'Sending…' : 'Send reply'} aria-busy={sending}>
-        <img src={sendUrl} width="24" height="24" alt="" aria-hidden="true" />
+        <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+          <filter id="note-send-thin">
+            <feMorphology in="SourceAlpha" operator="erode" radius="0.2" />
+          </filter>
+        </svg>
+        <img ref={icon} src={sendUrl} width="24" height="24" alt="" aria-hidden="true" />
       </button>
 
       {error && <p className="note__error" role="alert">{error}</p>}
     </form>
+    {showKeyboardPreview && open && focused && (
+      <div className="keyboard-preview" aria-hidden="true">
+        <div className="keyboard-preview__toolbar"><span>‹</span><span>English (US)</span><span>🎙</span></div>
+        {['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((row, index) => (
+          <div className="keyboard-preview__row" key={row}>
+            {index === 2 && <span className="keyboard-preview__key keyboard-preview__key--control">⇧</span>}
+            {[...row].map((key) => <span className="keyboard-preview__key" key={key}>{key}</span>)}
+            {index === 2 && <span className="keyboard-preview__key keyboard-preview__key--control">⌫</span>}
+          </div>
+        ))}
+        <div className="keyboard-preview__row">
+          <span className="keyboard-preview__key keyboard-preview__key--control">123</span>
+          <span className="keyboard-preview__key keyboard-preview__key--control">☺</span>
+          <span className="keyboard-preview__key keyboard-preview__key--space">space</span>
+          <span className="keyboard-preview__key keyboard-preview__key--action">send</span>
+        </div>
+        <div className="keyboard-preview__home" />
+      </div>
+    )}
     </>
   );
 }

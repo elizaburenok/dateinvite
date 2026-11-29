@@ -1,7 +1,7 @@
-/** The inline pink card is the default; legacy entrances remain available by URL. */
-export type Entry = 'card' | 'pile' | 'envelope';
+/** The shared envelope scene is the default; earlier entrances remain available by URL. */
+export type Entry = 'scene' | 'card' | 'pile' | 'envelope';
 
-export function entryFromLocation(): Entry {
-  const entry = new URLSearchParams(window.location.search).get('entry');
-  return entry === 'envelope' || entry === 'pile' ? entry : 'card';
+export function entryFromLocation(search = window.location.search): Entry {
+  const entry = new URLSearchParams(search).get('entry');
+  return entry === 'envelope' || entry === 'pile' || entry === 'card' ? entry : 'scene';
 }

@@ -1,0 +1,329 @@
+/* Three materials from the envelope builder, on one recipient layout. */
+.guest-experience[data-look] {
+  --look-text: var(--invite-primitive-primary);
+  --look-muted: #777b77;
+  --look-surface: rgb(255 255 255 / .58);
+  --look-field: rgb(244 246 239 / .82);
+  --look-field-focused: #f4f6ef;
+  --look-edge: rgb(255 255 255 / .82);
+  --look-accent: #dce4d7;
+  --look-shadow: 0 12px 32px rgb(62 73 63 / .10);
+  --look-radius: 24px;
+  position: relative;
+  min-height: 100dvh;
+  color: var(--look-text);
+  color-scheme: light;
+  background: #eff1eb;
+}
+.guest-experience[data-look] > .pastel-background { opacity: .65; }
+.guest-experience[data-look='milk'] {
+  --look-muted: #858580;
+  --look-surface: #fff;
+  --look-field: #eeeeeb;
+  --look-field-focused: #eeeeeb;
+  --look-edge: #e5e5e0;
+  --look-accent: #deded8;
+  --look-shadow: 0 8px 28px rgb(53 53 45 / .06);
+  --look-radius: 20px;
+  background: var(--invite-bg-library);
+}
+.guest-experience[data-look='rose'] {
+  --look-muted: #927b82;
+  --look-surface: rgb(255 250 251 / .86);
+  --look-field: #f2dfe5;
+  --look-field-focused: #fffafb;
+  --look-edge: rgb(255 255 255 / .9);
+  --look-accent: #e7bacb;
+  --look-shadow: 0 12px 32px rgb(136 83 105 / .10);
+  --look-radius: 28px;
+  background: radial-gradient(ellipse at 12% 34%, #f4dce5, transparent 65%), linear-gradient(145deg, #faf7f4, #f4ebef 60%, #eeeaf0);
+}
+.guest-experience[data-look] .page[data-picking] {
+  padding-top: max(var(--invite-space-48), env(safe-area-inset-top));
+  padding-bottom: max(var(--invite-space-32), env(safe-area-inset-bottom));
+}
+.guest-experience[data-look] .page[data-picking] > .reveal { width: min(380px, 100%); }
+.guest-experience[data-look] .selected-place__heading--app {
+  width: min(260px, calc(100% - 80px));
+  margin: 0 auto;
+  text-align: center;
+}
+.selected-place__heading--app h1 {
+  margin: 0;
+  font: 500 32px/1.05 var(--font-card);
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.selected-place__heading--app p {
+  margin: 0;
+  color: var(--look-muted);
+  font: 400 18px/1.4 var(--font-card);
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.guest-experience[data-look] .selected-place__back {
+  left: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--look-edge);
+  background: var(--look-surface);
+  box-shadow: 0 4px 12px rgb(60 60 55 / .04);
+}
+.guest-experience[data-look] .selected-place__back img { width: 40px; height: 40px; }
+.guest-experience[data-look] .selected-place__card {
+  margin-top: clamp(var(--invite-space-48), 10dvh, var(--invite-space-104));
+}
+.guest-experience[data-look] .selected-place__photo {
+  width: calc(100% - 24px);
+  border-radius: 30px;
+  border: 1px solid var(--look-edge);
+  box-shadow: var(--look-shadow);
+  transform: rotate(-1.19deg);
+}
+.guest-experience[data-look] .selected-place__photo::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .24); }
+.guest-experience[data-look] .selected-place__caption {
+  margin-top: calc(-1 * var(--invite-space-24));
+  padding: var(--invite-space-20);
+  gap: var(--invite-space-6);
+  border-radius: var(--look-radius);
+  border-color: var(--look-edge);
+  box-shadow: var(--look-shadow);
+}
+.guest-experience[data-look] .selected-place__caption::before {
+  background: var(--look-surface);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+}
+.guest-experience[data-look] .selected-place__caption::after { box-shadow: inset 0 1px 0 rgb(255 255 255 / .6); }
+.guest-experience[data-look] .selected-place__caption h2 { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--look-muted); }
+.guest-experience[data-look] .selected-place__caption p { font-size: 16px; line-height: 23px; letter-spacing: -.02em; }
+.guest-experience[data-look] .page[data-picking] .note {
+  --note-shadow: 0 18px 48px rgb(45 55 46 / .16), 0 4px 14px rgb(45 55 46 / .06);
+  width: calc(100% - 24px);
+  border-radius: var(--look-radius);
+  border-color: var(--look-edge);
+  background: var(--look-field);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), var(--note-shadow);
+  --note-pressed-edge: var(--look-accent);
+  --note-pressed-halo: 0 0 0 3px color-mix(in srgb, var(--look-accent) 35%, transparent);
+}
+.guest-experience[data-look] .page[data-picking] .note:focus-within {
+  box-shadow: var(--note-pressed-halo), var(--note-shadow);
+}
+.guest-experience[data-look] .page[data-picking] .note__send img {
+  filter: url(#note-send-thin);
+  opacity: .75;
+  translate: 0 -1px;
+}
+.guest-experience[data-look] .page[data-picking] .note__send[data-departing] img { opacity: 0; }
+.guest-experience[data-look='glass'] .selected-place__caption::before {
+  background: rgb(230 231 215 / 96%);
+}
+.guest-experience[data-look='glass'] .selected-place__caption {
+  padding-block: var(--invite-space-16);
+  border-color: rgb(255 255 255 / 40%);
+}
+.guest-experience[data-look='glass'] .selected-place__caption::after {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+}
+.guest-experience[data-look='glass'] .selected-place__caption p {
+  color: var(--invite-primitive-primary);
+}
+.guest-experience[data-look='glass'] .selected-place__heading--app p,
+.guest-experience[data-look='glass'] .page[data-picking] .note__field,
+.guest-experience[data-look='glass'] .page[data-picking] .note__ghost {
+  color: var(--invite-primitive-primary);
+}
+.guest-experience[data-look='glass'] .page[data-picking] .note__field::placeholder {
+  color: var(--c-ink-faint);
+}
+.guest-experience .done {
+  translate: 0 calc(-1 * var(--invite-space-16));
+}
+.guest-experience h1.done__lettering {
+  line-height: .92;
+}
+.guest-experience[data-look='glass'] .page[data-picking] .note {
+  background: rgb(244 246 239 / .78);
+}
+.guest-experience[data-look='glass'] .page[data-picking] .note__ghost { opacity: 1; }
+.guest-experience[data-look='glass'] .selected-place__photo {
+  border: .5px solid var(--look-edge);
+  background: none;
+}
+.guest-experience[data-look='glass'] .selected-place__card {
+  width: calc(100% - var(--invite-space-32));
+  margin: calc(clamp(var(--invite-space-48), 10dvh, var(--invite-space-104)) + var(--invite-space-12)) auto 0;
+}
+.guest-experience[data-look='glass'] .selected-place__photo::after { box-shadow: none; }
+.guest-experience[data-look='glass'] .selected-place__back {
+  left: calc((100% - 100vw) / 2 + var(--invite-space-24));
+  /* The SVG contributes another 20% white, yielding a 50% white background. */
+  background: rgb(255 255 255 / .375);
+}
+.guest-experience[data-look] .note__send { border-radius: 50%; }
+.guest-experience[data-look='rose'] .note__send { background: rgb(255 255 255 / .45); }
+.guest-experience[data-look='milk'] .selected-place__photo { transform: none; }
+.guest-experience[data-look='milk'] .selected-place__caption h2 { text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
+.guest-experience[data-look='rose'] .selected-place__caption h2 { color: #a56680; }
+.guest-experience[data-look] .guest-envelope__footer p { color: var(--look-muted); }
+/* Design controls are visible only on explicit demo links, without remounting the form. */
+.guest-style-picker {
+  position: fixed;
+  top: max(var(--invite-space-12), env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: var(--invite-space-4);
+  padding: var(--invite-space-4);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  border: 1px solid rgb(255 255 255 / .85);
+  border-radius: 999px;
+  background: rgb(255 255 255 / .9);
+  box-shadow: 0 4px 24px rgb(40 40 40 / .09);
+  backdrop-filter: blur(20px);
+  font: 500 12px/1 var(--font-card);
+}
+.guest-style-picker button {
+  min-height: 36px;
+  padding: var(--invite-space-8) var(--invite-space-12);
+  border-radius: 999px;
+  color: #555;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.guest-style-picker button span { color: #999; margin-right: var(--invite-space-4); font-size: 10px; }
+.guest-style-picker button[aria-pressed='true'] { background: #eeeae5; color: #333; }
+.guest-style-picker button:focus-visible { outline: 2px solid #777; outline-offset: 2px; }
+.guest-style-picker .guest-style-picker__reset { font-size: 20px; padding-inline: var(--invite-space-10); }
+.guest-experience[data-style-preview] .page[data-picking] { padding-top: max(var(--invite-space-88), env(safe-area-inset-top)); }
+@media (max-width: 380px) {
+  .guest-style-picker button { padding-inline: var(--invite-space-8); font-size: 11px; }
+  .guest-style-picker button span { display: none; }
+}
+@media (max-height: 700px) {
+  .guest-experience[data-look] .selected-place__card { margin-top: var(--invite-space-32); }
+  .guest-experience[data-look='glass'] .selected-place__card { margin-top: var(--invite-space-44); }
+  .guest-experience[data-look] .page[data-picking] .selected-place { margin-bottom: var(--invite-space-32); }
+}
+@media (max-width: 600px) {
+  /* The selected-place rules otherwise turn the phone sheet back into a narrow in-flow field. */
+  .guest-experience[data-look] .page[data-picking] .note {
+    position: fixed;
+    inset: auto 0 var(--keyboard-offset, 0px);
+    z-index: 60;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    column-gap: var(--invite-space-12);
+    width: 100%;
+    max-height: calc(var(--visible-viewport-height, 100dvh) - var(--invite-space-16));
+    margin: 0;
+    padding: var(--invite-space-10) var(--invite-space-20) max(var(--invite-space-28), env(safe-area-inset-bottom));
+    border-radius: var(--look-radius) var(--look-radius) 0 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+  .guest-experience[data-look] .page[data-picking] .note:focus-within {
+    background: var(--look-field-focused);
+  }
+  .guest-experience[data-look] .page[data-picking] .note__send {
+    position: static;
+    align-self: center;
+    justify-self: end;
+  }
+  .guest-experience[data-look] .page[data-picking] .note__send img {
+    translate: var(--invite-space-2) 0;
+  }
+  .guest-experience[data-look] .page[data-picking] .note__error {
+    grid-column: 1 / -1;
+  }
+  .guest-experience[data-look] .page[data-picking] .note__ghost {
+    white-space: pre-wrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .guest-experience[data-look] .page[data-picking] .note__field {
+    max-height: min(168px, 30dvh, calc(var(--visible-viewport-height, 100dvh) - var(--invite-space-120)));
+  }
+}
+
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .guest-experience[data-look] .page[data-picking] .note--open:not([data-departing]) {
+    /* Backwards fill keeps the sheet below the viewport during the delay,
+       including when a preview opens directly on a selected place. */
+    animation: guest-reply-sheet-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
+  }
+}
+
+@keyframes guest-reply-sheet-in {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Optional desktop demo of the phone's typing state. Real touch devices use
+   their system keyboard and the visualViewport positioning above. */
+.keyboard-preview { display: none; }
+
+@media (max-width: 600px) and (pointer: fine) {
+  .guest-experience[data-look] .page[data-picking] .note--keyboard-preview {
+    bottom: calc(var(--keyboard-offset, 0px) + 300px);
+  }
+
+  .keyboard-preview {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 59;
+    box-sizing: border-box;
+    height: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--invite-space-8);
+    padding: var(--invite-space-8) var(--invite-space-4) var(--invite-space-10);
+    background: #d3d6de;
+    color: #202125;
+    font: 400 21px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+    user-select: none;
+  }
+
+  .keyboard-preview__toolbar,
+  .keyboard-preview__row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--invite-space-4);
+  }
+
+  .keyboard-preview__toolbar {
+    justify-content: space-between;
+    height: 36px;
+    padding-inline: var(--invite-space-12);
+    font-size: 14px;
+  }
+
+  .keyboard-preview__row { flex: 1; }
+
+  .keyboard-preview__key {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    height: 42px;
+    border-radius: 5px;
+    background: #fff;
+    box-shadow: 0 1px 0 #aab0bc;
+  }
+
+  .keyboard-preview__key--control { background: #adb4c0; font-size: 16px; }
+  .keyboard-preview__key--space { flex: 5; font-size: 14px; }
+  .keyboard-preview__key--action { flex: 1.5; background: #8e9db3; font-size: 16px; }
+  .keyboard-preview__home {
+    width: 108px;
+    height: 4px;
+    margin: auto auto 0;
+    border-radius: 99px;
+    background: #27282d;
+  }
+}

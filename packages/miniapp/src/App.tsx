@@ -4,7 +4,7 @@ import type { EnvelopeSummary, PlacesResponse, PlaceWithCandidates } from '@invi
 import { api, ApiError } from './api.js';
 import { PlacesFeed } from './screens/PlacesFeed.js';
 import { PlaceDetail } from './screens/PlaceDetail.js';
-import { EnvelopePreview } from './screens/EnvelopePreview.js';
+import { EnvelopeReady } from './screens/EnvelopeReady.js';
 import { Envelopes } from './screens/Envelopes.js';
 import { Home } from './screens/Home.js';
 import { PhotoEditor } from './screens/PhotoEditor.js';
@@ -166,17 +166,12 @@ export function App() {
       )}
 
       {composing && (
-        <EnvelopePreview
+        <EnvelopeReady
           chosen={selection
             .map((id) => places.places.find((place) => place.id === id))
             .filter((place): place is PlaceWithCandidates => Boolean(place))}
           notes={notes} hostNote={hostNote} captions={captions}
-          onCaptionChange={(id, caption) => setCaptions(current => ({ ...current, [id]: caption }))}
           onCancel={cancelCompose}
-          onDone={() => {
-            closeFeed();
-            openEnvelopes();
-          }}
         />
       )}
 

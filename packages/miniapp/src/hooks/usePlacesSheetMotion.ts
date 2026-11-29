@@ -51,7 +51,15 @@ function showPlacesSheet(dialog: HTMLDivElement, panel: HTMLElement, onClose: ()
   const close = () => {
     if (closing || disposed) return;
     closing = true;
-    onClose();
+    animations.forEach(animation => animation.cancel());
+    panel.inert = true;
+    if (closeButton) closeButton.disabled = true;
+    animate(panel, [
+      { transform: 'translate(-50%, 0) scale(1)' },
+      { transform: 'translate(-50%, 10px) scale(.985)' },
+    ], 220);
+    const exit = animate(dialog, [{ opacity: 1 }, { opacity: 0 }], 220);
+    void exit.finished.then(() => { if (!disposed) onClose(); }).catch(() => {});
   };
   const cleanup = () => {
     disposed = true;

@@ -64,6 +64,7 @@
   border: 1px solid var(--invite-border-01);
   border-radius: 14.588px;
   overflow: clip;
+  translate: 0 var(--invite-space-8);
   transform: rotate(-1.19deg);
   box-shadow:
     0 5.928px 11.856px 5.928px rgb(181 177 155 / 10%),
@@ -267,7 +268,7 @@
 
 .page[data-picking] .note__field,
 .page[data-picking] .note__ghost {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 400;
   line-height: 28px;
   letter-spacing: -0.16px;
@@ -360,4 +361,24 @@
 
 @media (prefers-reduced-motion: reduce) {
   .selected-place { animation: none; }
+}
+
+.page[data-picking] .note__send:active {
+  background: rgb(65 67 63 / .12);
+  transform: scale(.9);
+}
+.page[data-picking] .note__send[data-departing] img { opacity: 0; }
+.page[data-picking] .note[data-departing] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.reply-plane {
+  position: fixed;
+  z-index: 100;
+  width: 24px;
+  height: 24px;
+  offset-anchor: center;
+  pointer-events: none;
+  opacity: 0;
 }

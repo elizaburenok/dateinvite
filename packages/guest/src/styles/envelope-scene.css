@@ -1,0 +1,102 @@
+/* Shared appearance of sender preview and recipient cards. */
+.envelope-scene {
+  --env-w: min(384px, 82vw, 60dvh);
+  --card-ratio: 1500 / 1022;
+  --card-h: calc((var(--env-w) - 20px) * 1022 / 1500);
+  --wheel-headroom: var(--invite-space-24);
+  --deck-gap: var(--invite-space-64);
+  --r-card: 60px;
+  --r-card-inner: 60px;
+}
+@supports not (corner-shape: squircle) {
+  .envelope-scene { --r-card: 38px; --r-card-inner: 38px; }
+}
+
+/* Overlap the soft card reveals; title and button share the final entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  .envelope-scene .wheel__content,
+  :is(.envelope-preview__footer > .envelope-preview__title, .guest-envelope__footer),
+  .envelope-preview__footer > .envelope-preview__action {
+    animation: envelope-preview-item-in var(--preview-reveal-duration, 550ms) cubic-bezier(.25, .1, .25, 1) both;
+  }
+  .envelope-scene .wheel__content {
+    animation-delay: calc(min(var(--i), 3) * var(--preview-reveal-stagger, 350ms));
+  }
+  .envelope-scene .wheel__item:nth-child(-n + 2) > .wheel__content {
+    animation-name: envelope-preview-card-in;
+    animation-duration: 650ms;
+    animation-timing-function: cubic-bezier(.33, 0, .3, 1);
+  }
+  :is(.envelope-preview__footer > .envelope-preview__title, .guest-envelope__footer),
+  .envelope-preview__footer > .envelope-preview__action {
+    animation-duration: var(--preview-footer-reveal-duration, 400ms);
+    animation-delay: calc(var(--preview-items, 2) * var(--preview-reveal-stagger, 350ms));
+  }
+}
+@keyframes envelope-preview-item-in {
+  from { opacity: 0; translate: 0 var(--invite-space-8); }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes envelope-preview-card-in {
+  from { opacity: 0; translate: 0 var(--invite-space-4); }
+  to { opacity: 1; translate: 0 0; }
+}
+.envelope-scene .wheel {
+  height: 100%;
+  clip-path: inset(calc((var(--hero, 1) - 1) * var(--invite-space-40)) -100px 0);
+}
+.envelope-scene .wheel[data-dealt] .wheel__visual {
+  transform: scale(0.82) rotate(-1.19deg);
+}
+/* The guest wheel moves its axis from the first card to the scene centre
+   with the same --hero progress that releases the space above the carousel. */
+.envelope-scene .wheel__drum {
+  top: calc(var(--hero, 1) * (var(--card-h) / 2 + var(--wheel-headroom)) + (1 - var(--hero, 1)) * 50%);
+}
+.envelope-preview[data-place-count="1"] .wheel__drum {
+  top: calc(50% - var(--invite-space-24));
+}
+.envelope-scene .card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: var(--card-ratio);
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: #e9e8e3;
+}
+.envelope-scene .photo { position: absolute; border-radius: inherit; overflow: hidden; }
+.envelope-scene .photo__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease);
+}
+.envelope-scene .photo__img--on { opacity: 1; }
+.envelope-scene .photo--empty {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, hsl(var(--placeholder-hue) 42% 80%), hsl(var(--placeholder-hue) 30% 58%));
+}
+.envelope-scene .photo__glyph { color: #fffdf8; font-family: var(--font-display); font-size: var(--t-title); }
+.envelope-scene .photo__dots {
+  position: absolute;
+  z-index: 2;
+  right: var(--invite-space-12);
+  bottom: var(--invite-space-12);
+  display: flex;
+  gap: var(--invite-space-8);
+}
+.envelope-scene .photo__dot { width: 8px; height: 8px; padding: 0; border-radius: 50%; background: #ffffff80; }
+.envelope-scene .photo__dot--on { background: white; }
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope-scene .wheel { height: auto; clip-path: none; }
+  .envelope-scene .wheel__drum { position: static; }
+  .envelope-scene .card { height: auto; }
+  .envelope-scene .wheel__caption { margin-top: 0; }
+}

@@ -1,0 +1,13 @@
+.outlined-text { display: block; width: 100%; }
+.outlined-text > .outlined-text__art {
+  display: block;
+  margin: 0;
+  overflow: visible;
+  text-anchor: middle;
+  font: inherit;
+  letter-spacing: inherit;
+  filter: drop-shadow(0 3px 5px rgb(85 85 70 / .09));
+}
+.outlined-text__contour { opacity: var(--outlined-contour-opacity, .72); }
+.recipient-feed__name { --outlined-contour-opacity: .42; }
+.selected-place__heading--app { --outlined-contour-opacity: .3; }

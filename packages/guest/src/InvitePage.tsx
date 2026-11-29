@@ -1,50 +1,56 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { AnswerResponse, InviteResponse } from '@invite/shared';
 import { AnswerError } from './api.js';
 import { LensFilter } from './components/LensFilter.js';
 import { NoteComposer } from './components/NoteComposer.js';
 import { SelectedPlace } from './components/SelectedPlace.js';
-import { CardWheel } from './components/envelope/CardWheel.js';
+import { RecipientFeed } from './components/RecipientFeed.js';
+import { PlaceCard } from './components/PlaceCard.js';
 import { Envelope, useEnvelopeOpening } from './components/envelope/Envelope.js';
 import { Pile, usePileReveal } from './components/pile/Pile.js';
 import { usePrefersReducedMotion } from './components/envelope/usePrefersReducedMotion.js';
 import { InvitationIntro } from './components/InvitationIntro.js';
 import type { Entry } from './entry.js';
+import './styles/envelope-scene.css';
+import './styles/guest-envelope.css';
 
-/**
- * Сколько держится сворачивание выбранной карточки. Близнец --dur-close в
- * wheel.css (@keyframes wheel-card-close): по нему живёт флаг data-closing, под
- * которым играет обратная пружина. Меняешь там — поправь и здесь.
- */
-const CLOSE_MS = 820;
+function ReplyHeading({ measuring = false }: { measuring?: boolean }) {
+  return (
+    <header className="done" aria-hidden={measuring || undefined} data-measuring={measuring || undefined}>
+      <h1 className="done__lettering">
+        <span className="done__first">Great choice!</span><br />
+        <span className="done__second">See you soon</span>
+      </h1>
+    </header>
+  );
+}
 
 interface InvitePageProps {
   invite: InviteResponse;
-  /** Новый вход с розовой карточкой; прежние варианты доступны по URL. */
+  /** Общая сцена конверта; прежние варианты входа доступны по URL. */
   entry: Entry;
+  previewPlaceId?: string | null;
   /** Отправку внедряет App: у демо-режима она своя, без бэкенда. */
   onSubmit(chosenPlaceId: string, message: string | null): Promise<AnswerResponse>;
   onUpdate(invite: InviteResponse): void;
 }
 
-export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProps) {
+export function InvitePage({ invite, entry, onSubmit, onUpdate, previewPlaceId }: InvitePageProps) {
   const answered = invite.answer !== null;
   const expired = invite.status === 'expired';
   const readOnly = answered || expired;
   const reducedMotion = usePrefersReducedMotion();
 
-  const [selected, setSelected] = useState<string | null>(invite.answer?.chosen_place_id ?? null);
+  const [selected, setSelected] = useState<string | null>(invite.answer?.chosen_place_id ?? (invite.places.some(place => place.id === previewPlaceId) ? previewPlaceId! : null));
+  const [transitionPlaceId, setTransitionPlaceId] = useState<string | null>(selected);
   const selectedPlace = invite.places.find((place) => place.id === selected);
   // Note необязательна: пустую отправка превращает в null. Готовые фразы,
   // которыми она набирается в один тап, живут в самом поле (NoteComposer).
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Идёт сворачивание выбранной карточки: выбор уже снят (сцена расходится назад
-  // в барабан), но такт обратной пружины ещё играет. Флаг живёт CLOSE_MS и вешает
-  // data-closing на .reveal — под ним карточка «сужается» (wheel.css).
-  const [closing, setClosing] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const returnFocus = useRef<HTMLElement | null>(null);
 
   // Истёкшее приглашение и просьбу не анимировать открываем сразу: в первом
   // случае распечатывать нечего, во втором человек попросил не двигать интерфейс.
@@ -53,12 +59,15 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
   // сейчас не выбран, получает autoOpen и сразу садится в 'open' — он не держит
   // таймеров и ничего не считает, пока его не позовут.
   const skip = readOnly || reducedMotion;
+  const modern = entry === 'scene';
   const envelope = useEnvelopeOpening(entry !== 'envelope' || skip, invite.places.length);
   const pile = usePileReveal(entry !== 'pile' || skip);
   const [cardState, setCardState] = useState<'sealed' | 'dealing' | 'open'>(readOnly ? 'open' : 'sealed');
   const revealCard = useCallback(() => setCardState('dealing'), []);
   const finishCard = useCallback(() => setCardState('open'), []);
-  const { state, open } = entry === 'card'
+  const { state, open } = modern
+    ? { state: 'open' as const, open: () => {} }
+    : entry === 'card'
     ? { state: cardState, open: revealCard }
     : entry === 'envelope' ? envelope : pile;
   const introVisible = entry === 'card' && cardState !== 'open' && !readOnly;
@@ -66,20 +75,35 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
 
   useEffect(() => {
     if (entry !== 'card' || cardState !== 'open' || readOnly) return;
-    document.querySelector<HTMLElement>('.wheel')?.focus({ preventScroll: true });
+    document.querySelector<HTMLElement>('.recipient-feed')?.focus({ preventScroll: true });
   }, [entry, cardState, readOnly]);
-  // Снятие выбора через сворачивание: выбор убираем сразу (сцена и поле заметки
-  // расходятся назад), а на такт закрытия поднимаем флаг closing — под ним
-  // карточка доигрывает обратную пружину (wheel.css). Прежний таймер сбрасываем:
-  // быстрое закрыл-открыл-закрыл не должно оборвать флаг досрочно.
   function close() {
     if (sending) return;
-    setSelected(null);
-    setError(null);
-    setClosing(true);
-    clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setClosing(false), CLOSE_MS);
+    changeSelection(null);
   }
+
+  function changeSelection(id: string | null) {
+    if (!modern || reducedMotion || !document.startViewTransition) {
+      setSelected(id);
+      setError(null);
+      return;
+    }
+    // The source and destination photos share one name during the snapshot.
+    if (id) flushSync(() => setTransitionPlaceId(id));
+    document.startViewTransition(() => {
+      flushSync(() => {
+        setSelected(id);
+        setError(null);
+      });
+    });
+  }
+
+  useEffect(() => {
+    if (!selected && returnFocus.current) {
+      returnFocus.current.focus({ preventScroll: true });
+      returnFocus.current = null;
+    }
+  }, [selected]);
 
   // Повторный клик по уже выбранному месту снимает выбор — тогда нижняя панель
   // прячется, и можно передумать, не выбирая другую карточку.
@@ -88,23 +112,23 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
       close();
       return;
     }
-    setSelected(id);
-    setError(null);
+    returnFocus.current = document.activeElement as HTMLElement | null;
+    changeSelection(id);
   }
 
-  // Таймер флага закрытия не должен пережить размонтирование.
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
-
-  async function submit() {
-    if (!selected || sending) return;
+  async function submit(revealAt: Promise<void>): Promise<boolean> {
+    if (!selected || sending) return false;
     setSending(true);
     setError(null);
     try {
       const answer = await onSubmit(selected, message.trim() || null);
+      await revealAt;
       onUpdate({ ...invite, status: 'answered', answer });
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      return true;
     } catch (err) {
       setError(err instanceof AnswerError ? err.message : 'Could not send your reply');
+      return false;
     } finally {
       setSending(false);
     }
@@ -113,11 +137,7 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
   if (answered) {
     return (
       <main className="page">
-        <header className="done">
-          {/* Ответная надпись появляется после отправки выбора и заметки. */}
-          <h1 className="done__lettering">Great choice!<br />See you soon</h1>
-        </header>
-
+        <ReplyHeading />
         <p className="attribution">Place data © OpenStreetMap contributors</p>
       </main>
     );
@@ -140,7 +160,9 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
   return (
     <>
       <main
-        className="page"
+        className={modern ? "page guest-envelope envelope-scene" : "page"}
+        data-place-count={invite.places.length}
+        style={modern ? { "--preview-items": Math.min(invite.places.length, 4) } as React.CSSProperties : undefined}
         data-variant={sceneVariant}
         data-entry-covered={(introVisible && cardState === 'sealed') || undefined}
         inert={introVisible}
@@ -149,8 +171,9 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
         data-browsing={!picking && (state === 'dealing' || state === 'open') || undefined}
       >
         <LensFilter />
+        {picking && <ReplyHeading measuring />}
 
-        <header className="hero" />
+        {!modern && <header className="hero" />}
         {bare && (!new URLSearchParams(window.location.search).get('caption') ||
           new URLSearchParams(window.location.search).get('caption') === 'top-left-text') && (
           <div className="page-invitation">
@@ -163,7 +186,6 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
           className="reveal"
           data-state={state}
           data-variant={sceneVariant}
-          data-closing={closing || undefined}
           /*
            * Размер колоды нужен самой сцене, а не только колоде: по нему кучка
            * считает свою высоту в уменьшенном виде и ставит мишень с глифом ровно
@@ -172,7 +194,7 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
            */
           style={{ '--n': Math.max(1, invite.places.length) } as React.CSSProperties}
         >
-          <div hidden={picking}>
+          <div className={modern || state === 'open' || state === 'dealing' ? 'guest-envelope__feed' : undefined} hidden={picking}>
             {entry === 'envelope' ? (
               <Envelope state={state} onOpen={open} />
             ) : (
@@ -192,19 +214,22 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
               // начинается, и прятать его больше ни во что не нужно.
               entry === 'pile' && (state === 'sealed' || state === 'unsealing') && <Pile state={state} onOpen={open} />
             )}
-            <CardWheel
-              places={invite.places}
-              selected={selected}
-              readOnly={readOnly}
-              state={state}
-              onSelect={toggle}
-            />
+            {modern || state === 'open' || state === 'dealing' ? (
+              <RecipientFeed places={invite.places} active={!picking}
+                transitionPlaceId={transitionPlaceId}
+                readOnly={readOnly} onSelect={toggle} />
+            ) : entry === 'pile' && invite.places[0] && (
+              <div className="guest-pile-cover" aria-hidden="true" inert>
+                <PlaceCard place={invite.places[0]} selected={false} readOnly onSelect={toggle} />
+              </div>
+            )}
           </div>
 
           {picking && selectedPlace && (
             <SelectedPlace
               place={selectedPlace}
-            sending={sending}
+              appStyle={modern}
+              sending={sending}
               onBack={close}
             />
           )}
@@ -213,7 +238,7 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
           {!readOnly && (
             <NoteComposer
               value={message}
-            open={picking}
+              open={picking}
               sending={sending}
               error={error}
               onChange={setMessage}
@@ -222,6 +247,9 @@ export function InvitePage({ invite, entry, onSubmit, onUpdate }: InvitePageProp
           )}
         </section>
 
+        {modern && expired && !picking && <footer className="guest-envelope__footer">
+          <p>This invitation has expired</p>
+        </footer>}
         <p className="attribution">Place data © OpenStreetMap contributors</p>
 
       </main>

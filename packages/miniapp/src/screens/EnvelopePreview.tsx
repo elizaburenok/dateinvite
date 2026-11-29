@@ -6,7 +6,7 @@ import { usePrefersReducedMotion } from '../../../guest/src/components/envelope/
 import '../../../guest/src/styles/wheel.css';
 import { Button } from '../components/Button.js';
 import { GlassButton } from '../components/GlassButton.js';
-import { PastelBackground } from '../components/PastelBackground.js';
+import { PastelBackground } from '../../../guest/src/components/PastelBackground.js';
 import { api, ApiError } from '../api.js';
 import { envelopeNotes } from '../lib/places.js';
 import { haptic } from '../telegram.js';
@@ -141,7 +141,7 @@ export function EnvelopePreview({ chosen, notes, hostNote, onCancel, onDone, sen
     }
   }
 
-  return <div ref={panel} className="envelope-preview" role="dialog" aria-modal="true"
+  return <div ref={panel} className="envelope-preview envelope-scene" role="dialog" aria-modal="true"
     aria-label="Envelope preview" tabIndex={-1} data-ready={ready || undefined}
     data-place-count={chosen.length} data-wheel-page data-send-shadow={sendShadow}
     style={{
