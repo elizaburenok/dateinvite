@@ -39,13 +39,6 @@
   object-position: center;
 }
 
-.home__photo::after {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgb(0 0 0 / .2), rgb(161 148 148 / .03));
-  content: '';
-}
-
 .home__saved-places.glass-button.glass-button--frost {
   --glass-surface: rgb(146 146 146 / .58);
   flex-direction: column;

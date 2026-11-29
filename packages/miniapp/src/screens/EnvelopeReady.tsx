@@ -119,8 +119,8 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
     <div className="envelope-ready__content">
       <div className="envelope-ready__art">
         <h1 className="envelope-ready__title" aria-label="Envelope is ready">
-          {['Envelope', 'is ready'].map(line => <svg key={line} viewBox="0 0 380 100" aria-hidden="true">
-            <text x="190" y="78" textAnchor="middle" stroke="#f8f7ed" strokeWidth="20" strokeLinejoin="round" paintOrder="stroke fill">{line}</text>
+          {['Envelope', 'is ready'].map(line => <svg key={line} viewBox="0 0 380 100" width="380" height="100" aria-hidden="true">
+            <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle" stroke="#f8f7ed" strokeWidth="16" strokeLinejoin="round" paintOrder="stroke fill">{line}</text>
           </svg>)}
         </h1>
         {place && <div className="envelope-ready__card" aria-hidden="true">

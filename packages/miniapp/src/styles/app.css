@@ -877,7 +877,7 @@ body:has(.home) {
   color-scheme: light;
   width: 100%;
   max-width: none;
-  min-height: max(680px, 100dvh);
+  min-height: 100dvh;
   margin-inline: auto;
   overflow: hidden;
   background: var(--invite-bg-library);
@@ -1706,8 +1706,7 @@ body:has(.home) {
 }
 
 .places-feed__create-action.glass-button.glass-button--frost {
-  box-shadow: 0 0 24px 7px rgb(220 218 215 / .5),
-    0 10px 28px rgb(116 112 108 / .22);
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {

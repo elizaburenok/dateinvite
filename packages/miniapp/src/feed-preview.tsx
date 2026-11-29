@@ -108,7 +108,7 @@ function FeedPreview() {
   return (
     <div className={`app${composing ? ' app--composing' : ''}`}>
       <div inert={Boolean(entry)}>
-        <Home latestPlace={places[0] ?? null} previousPlace={places[1] ?? null} onCreateEnvelope={() => open('create')} onOpenLibrary={() => open('library')} />
+        <Home places={places} latestPlace={places[0] ?? null} previousPlace={places[1] ?? null} onCreateEnvelope={() => open('create')} onOpenLibrary={() => open('library')} />
       </div>
       {entry && (
         <PlacesFeed
