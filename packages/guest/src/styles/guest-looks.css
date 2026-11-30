@@ -51,14 +51,14 @@
 }
 .selected-place__heading--app h1 {
   margin: 0;
-  font: 500 32px/1.05 var(--font-card);
+  font: 500 28px/1.05 var(--font-card);
   letter-spacing: -.045em;
   overflow-wrap: anywhere;
 }
 .selected-place__heading--app p {
   margin: 0;
   color: var(--look-muted);
-  font: 400 18px/1.4 var(--font-card);
+  font: 400 16px/1.4 var(--font-card);
   letter-spacing: -.01em;
   overflow-wrap: anywhere;
 }
@@ -158,7 +158,7 @@
 }
 .guest-experience[data-look='glass'] .selected-place__photo::after { box-shadow: none; }
 .guest-experience[data-look='glass'] .selected-place__back {
-  left: calc((100% - 100vw) / 2 + var(--invite-space-24));
+  left: calc((100% - 100vw) / 2 + var(--invite-space-16));
   /* The SVG contributes another 20% white, yielding a 50% white background. */
   background: rgb(255 255 255 / .375);
 }
@@ -211,6 +211,9 @@
   .guest-experience[data-look] .page[data-picking] .selected-place { margin-bottom: var(--invite-space-32); }
 }
 @media (max-width: 600px) {
+  .selected-place__heading--app h1 { font-size: 26px; }
+  .selected-place__heading--app p { font-size: 15px; }
+
   /* Match Safari's theme-color at the edge, then blend into the moving texture.
      This sits above both the static poster and canvas, whose top edge is blue. */
   .guest-experience[data-look='glass']::before {
