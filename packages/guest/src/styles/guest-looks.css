@@ -211,6 +211,9 @@
   .guest-experience[data-look] .page[data-picking] .selected-place { margin-bottom: var(--invite-space-32); }
 }
 @media (max-width: 600px) {
+  .selected-place__heading--app h1 { font-size: 26px; }
+  .selected-place__heading--app p { font-size: 15px; }
+
   /* Match Safari's theme-color at the edge, then blend into the moving texture.
      This sits above both the static poster and canvas, whose top edge is blue. */
   .guest-experience[data-look='glass']::before {
