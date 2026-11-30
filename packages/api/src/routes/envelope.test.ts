@@ -23,22 +23,15 @@ async function createEnvelope(placeIds: string[], hostNote: string | null = 'К�
   });
 }
 
-describe('лимит 1–5 мест на уровне API (§12)', () => {
+describe('количество мест на уровне API', () => {
   it('отклоняет пустой конверт', async () => {
     const res = await createEnvelope([]);
     expect(res.statusCode).toBe(400);
     expect(res.json().error).toBe('invalid_place_count');
   });
 
-  it('отклоняет конверт из шести мест', async () => {
-    const ids = seedPlaces(ctx.db, HOST_TG, 6);
-    const res = await createEnvelope(ids);
-    expect(res.statusCode).toBe(400);
-    expect(res.json().error).toBe('invalid_place_count');
-  });
-
-  it('принимает от одного до пяти мест', async () => {
-    for (const count of [1, 2, 3, 4, 5]) {
+  it('принимает больше пяти мест', async () => {
+    for (const count of [1, 2, 3, 4, 5, 6, 10]) {
       const ids = seedPlaces(ctx.db, HOST_TG, count);
       const res = await createEnvelope(ids);
       expect(res.statusCode, `для ${count} мест`).toBe(201);

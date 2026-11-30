@@ -25,9 +25,9 @@ it('hides a trailing city in the place list without losing a house number', () =
 });
 
 describe('выбор мест', () => {
-  it('сохраняет порядок выбора и позволяет снять выбор при полном конверте', () => {
+  it('сохраняет порядок выбора и позволяет выбрать больше пяти мест', () => {
     const full = ['a', 'b', 'c', 'd', 'e'];
-    expect(togglePlace(full, place('f'))).toEqual(full);
+    expect(togglePlace(full, place('f'))).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
     expect(togglePlace(full, place('b'))).toEqual(['a', 'c', 'd', 'e']);
     expect(togglePlace(['b'], place('a'))).toEqual(['b', 'a']);
     expect(full).toEqual(['a', 'b', 'c', 'd', 'e']);

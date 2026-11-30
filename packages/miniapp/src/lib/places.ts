@@ -1,5 +1,4 @@
 import type { PlaceWithCandidates } from '@invite/shared';
-import { ENVELOPE_MAX_PLACES } from '@invite/shared/constants';
 import { originalPhotoUrl } from './home-photos.js';
 
 /** Use the same original for selection-time preloading and the final card. */
@@ -37,7 +36,7 @@ export function filterPlaces(places: PlaceWithCandidates[], filters: FeedFilters
 
 export function togglePlace(selection: string[], place: PlaceWithCandidates): string[] {
   if (selection.includes(place.id)) return selection.filter((id) => id !== place.id);
-  if (selection.length >= ENVELOPE_MAX_PLACES || place.enrichment_status !== 'resolved') return selection;
+  if (place.enrichment_status !== 'resolved') return selection;
   return [...selection, place.id];
 }
 

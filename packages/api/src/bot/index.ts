@@ -174,7 +174,7 @@ export function createBot(deps: BotDeps): Bot {
         '',
         '• Forward me a post about a place or send a Yandex Maps link. I’ll save it to your library.',
         '• You can also send a location pin.',
-        '• Once you have a few places, create an envelope with 3–5 places and send one link to a friend.',
+        '• Once you have a few places, create an envelope and send one link to a friend.',
       ].join('\n'),
       { reply_markup: libraryKeyboard(deps.miniAppUrl) },
     );

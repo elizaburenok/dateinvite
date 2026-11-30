@@ -1,5 +1,4 @@
 import {
-  ENVELOPE_MAX_PLACES,
   ENVELOPE_MIN_PLACES,
   type EnvelopeStatus,
   type GuestPlace,
@@ -67,12 +66,11 @@ export function createEnvelope(db: Db, input: CreateEnvelopeInput): EnvelopeRow 
   if (unique.length !== input.placeIds.length) {
     throw badRequest('duplicate_places', 'The same place cannot appear twice in an envelope');
   }
-  // Дублируем проверку схемы намеренно: лимит 1–5 обязан держаться на уровне API,
-  // даже если конверт создаётся не из Mini App (приёмочный критерий §12).
-  if (unique.length < ENVELOPE_MIN_PLACES || unique.length > ENVELOPE_MAX_PLACES) {
+  // Keep the minimum at the domain boundary for callers outside the HTTP API.
+  if (unique.length < ENVELOPE_MIN_PLACES) {
     throw badRequest(
       'invalid_place_count',
-      `An envelope must contain ${ENVELOPE_MIN_PLACES}–${ENVELOPE_MAX_PLACES} places; received ${unique.length}`,
+      `An envelope must contain at least ${ENVELOPE_MIN_PLACES} place; received ${unique.length}`,
     );
   }
 

@@ -11,7 +11,7 @@ export function Envelopes({ envelopes }: { envelopes: EnvelopeSummary[] }) {
     return (
       <div className="screen">
         <p className="empty">
-          No envelopes yet. Select 3–5 places from your library to create one.
+          No envelopes yet. Select places from your library to create one.
         </p>
       </div>
     );
