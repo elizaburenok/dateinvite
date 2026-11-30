@@ -4,7 +4,6 @@ import { useSmoothWheelScroll } from '../hooks/useSmoothWheelScroll.js';
 import { Button } from '../components/Button.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PlaceWithCandidates } from '@invite/shared';
-import { ENVELOPE_MAX_PLACES } from '@invite/shared/constants';
 import { GlassButton } from '../components/GlassButton.js';
 import libraryPlus from '../assets/places-feed/library-add-plus.svg';
 import libraryCross from '../assets/places-feed/library-close-cross.svg';
@@ -120,7 +119,7 @@ export function PlacesFeed({
   return (
     <div ref={dialogRef} className={`places-feed${library ? ' places-feed--library places-feed--library-motion' : ' places-feed--create places-feed--create-motion'}`} role="dialog"
       aria-modal={!suspended} aria-label={library ? 'Place library' : 'Places'} tabIndex={-1} inert={suspended}>
-      <Button iconOnly size="small" className="places-feed__close" type="button" onClick={handleClose} aria-label="Close place list">
+      <Button iconOnly size="small" className="places-feed__close invite-button--corner-rim" type="button" onClick={handleClose} aria-label="Close place list">
         <img className="places-feed__close-cross" src={library ? libraryCross : closeCross} alt="" />
       </Button>
 
@@ -162,13 +161,11 @@ export function PlacesFeed({
             {visiblePlaces.map((place) => {
               const picked = selection.includes(place.id);
               const canPick = place.enrichment_status === 'resolved';
-              const atCapacity = selecting && canPick && !picked && selection.length >= ENVELOPE_MAX_PLACES;
               return (
               <li key={place.id}>
                 <button type="button" className="places-feed__row"
                   aria-label={selecting ? `${picked ? 'Remove from envelope' : canPick ? 'Add to envelope' : 'Open to confirm'}: ${place.name}` : `Open place: ${place.name}`}
                   aria-pressed={selecting ? picked : undefined}
-                  disabled={atCapacity}
                   onClick={() => selecting && canPick ? onPickPlace(place) : onOpenPlace(place)}>
                   <span className={`places-feed__thumbnail${selecting && picked ? ' places-feed__thumbnail--picked' : ''}`}>
                     <PlaceThumb src={place.photo_url} name={place.name} seed={place.id} />

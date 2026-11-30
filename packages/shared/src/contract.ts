@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ENVELOPE_MAX_PLACES, ENVELOPE_MIN_PLACES, PLACE_MAX_PHOTOS } from './constants.js';
+import { ENVELOPE_MIN_PLACES, PLACE_MAX_PHOTOS } from './constants.js';
 
 /**
  * Контракт данных между бэкендом, Mini App и гость-страницей.
@@ -9,7 +9,6 @@ import { ENVELOPE_MAX_PLACES, ENVELOPE_MIN_PLACES, PLACE_MAX_PHOTOS } from './co
 
 export {
   ENVELOPE_MIN_PLACES,
-  ENVELOPE_MAX_PLACES,
   INIT_DATA_MAX_AGE_SEC,
   PLACE_MAX_PHOTOS,
 } from './constants.js';
@@ -132,8 +131,7 @@ export const createEnvelopeSchema = z
   .object({
     place_ids: z
       .array(z.string())
-      .min(ENVELOPE_MIN_PLACES, `Добавьте хотя бы одно место`)
-      .max(ENVELOPE_MAX_PLACES, `Не больше ${ENVELOPE_MAX_PLACES} мест`),
+      .min(ENVELOPE_MIN_PLACES, `Добавьте хотя бы одно место`),
     host_note: z.string().max(500).nullable().default(null),
     /**
      * Заметки к местам именно этого конверта — снимок, а не правка библиотеки.

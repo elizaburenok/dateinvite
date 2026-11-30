@@ -1,7 +1,7 @@
 import { Button } from '../components/Button.js';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ENVELOPE_MAX_PLACES, ENVELOPE_MIN_PLACES } from '@invite/shared/constants';
+import { ENVELOPE_MIN_PLACES } from '@invite/shared/constants';
 import type { PlaceWithCandidates } from '@invite/shared';
 import { api, ApiError } from '../api.js';
 import { envelopeNotes } from '../lib/places.js';
@@ -73,13 +73,10 @@ export function ComposeDrawer({
 
   const count = chosen.length;
   const enough = count >= ENVELOPE_MIN_PLACES;
-  const tooMany = count > ENVELOPE_MAX_PLACES;
   const peekHint =
     count === 0
       ? 'Select places'
-      : tooMany
-        ? 'Remove extra places'
-        : !enough
+      : !enough
           ? `${ENVELOPE_MIN_PLACES - count} more to create`
           : '';
 
@@ -106,7 +103,7 @@ export function ComposeDrawer({
   }
 
   async function create() {
-    if (!enough || tooMany || creating.current) return;
+    if (!enough || creating.current) return;
     creating.current = true;
     setBusy(true);
     setError(null);
@@ -144,7 +141,6 @@ export function ComposeDrawer({
     place={editingPlace}
     initialNote={noteDrafts[editingPlace.id] ?? editingPlace.note ?? ''}
     picked
-    atCapacity={false}
     onSave={(note) => {
       setNoteDrafts((current) => ({ ...current, [editingPlace.id]: note }));
       onNoteChange?.(editingPlace.id, note);
@@ -200,7 +196,7 @@ export function ComposeDrawer({
           <span className="composed__title">Your envelope</span>
           <div className="composed__peek">
             <span className="composed__count">
-              {count} of {ENVELOPE_MAX_PLACES}
+              {count} {count === 1 ? 'place' : 'places'}
             </span>
             {peekHint && <span className="composed__hint">{peekHint}</span>}
           </div>
@@ -244,7 +240,7 @@ export function ComposeDrawer({
               <Button
                 type="button"
                 className="btn btn--primary"
-                disabled={!enough || tooMany || busy}
+                disabled={!enough || busy}
                 onClick={create}
               >
                 {busy ? 'Creating…' : `Create envelope ${count}`}
@@ -264,7 +260,6 @@ export function PlaceNoteEditor({
   place,
   initialNote,
   picked,
-  atCapacity,
   onSave,
   onRemove,
   onClose,
@@ -272,14 +267,12 @@ export function PlaceNoteEditor({
   place: PlaceWithCandidates;
   initialNote: string;
   picked: boolean;
-  atCapacity: boolean;
   onSave(note: string): void;
   onRemove(): void;
   onClose(): void;
 }) {
   const [note, setNote] = useState(initialNote);
   const dialog = useRef<HTMLDivElement>(null);
-  const blocked = !picked && atCapacity;
 
   return (
     <>
@@ -318,11 +311,6 @@ export function PlaceNoteEditor({
           onChange={(event) => setNote(event.target.value)}
         />
 
-        {blocked && (
-          <p className="error">
-            The envelope already has {ENVELOPE_MAX_PLACES} places. Remove one to add this place.
-          </p>
-        )}
 
         <div className="notesheet__foot">
           {picked ? (
@@ -337,7 +325,6 @@ export function PlaceNoteEditor({
           <Button
             type="button"
             className="btn btn--primary"
-            disabled={blocked}
             onClick={() => onSave(note)}
           >
             {picked ? 'Save' : 'Add to envelope'}

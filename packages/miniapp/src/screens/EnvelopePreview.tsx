@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GuestPlace, PlaceWithCandidates } from '@invite/shared';
-import { ENVELOPE_MAX_PLACES, ENVELOPE_MIN_PLACES } from '@invite/shared/constants';
+import { ENVELOPE_MIN_PLACES } from '@invite/shared/constants';
 import { CardWheel } from '../../../guest/src/components/envelope/CardWheel.js';
 import { usePrefersReducedMotion } from '../../../guest/src/components/envelope/usePrefersReducedMotion.js';
 import '../../../guest/src/styles/wheel.css';
@@ -90,7 +90,7 @@ export function EnvelopePreview({ chosen, notes, hostNote, onCancel, onDone, sen
   async function send() {
     if (link) { setSharing(true); return; }
     if (sendingUnavailable) { setError(sendingUnavailable); return; }
-    if (creating.current || chosen.length < ENVELOPE_MIN_PLACES || chosen.length > ENVELOPE_MAX_PLACES) return;
+    if (creating.current || chosen.length < ENVELOPE_MIN_PLACES) return;
     creating.current = true;
     setBusy(true);
     setError(null);
@@ -169,7 +169,7 @@ export function EnvelopePreview({ chosen, notes, hostNote, onCancel, onDone, sen
     }}>
     <PastelBackground />
     <div className="envelope-preview__content" inert={sharing || Boolean(editing)}>
-      <Button iconOnly size="small" className="envelope-preview__back" aria-label="Back to places"
+      <Button iconOnly size="small" className="envelope-preview__back invite-button--corner-rim" aria-label="Back to places"
         disabled={busy} onClick={onCancel}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M14.5 5 7.5 12l7 7M8 12h12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -193,7 +193,7 @@ export function EnvelopePreview({ chosen, notes, hostNote, onCancel, onDone, sen
       <footer className="envelope-preview__footer">
         <h1 className="envelope-preview__title">Your envelope is ready<br />to be sent</h1>
         {error && <p className="envelope-preview__error" role="alert">{error}</p>}
-        <GlassButton ref={sendButton} className="envelope-preview__action glass-button--frost" disabled={busy || chosen.length > ENVELOPE_MAX_PLACES}
+        <GlassButton ref={sendButton} className="envelope-preview__action glass-button--frost" disabled={busy}
           onClick={send} aria-busy={busy}>
           {busy ? 'Creating link…' : link ? 'Share envelope' : 'Send envelope'}
         </GlassButton>

@@ -113,7 +113,7 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
         event.preventDefault(); first?.focus();
       }
     }}>
-    <Button iconOnly size="small" className="envelope-ready__back" aria-label="Back to places" disabled={closing} onClick={requestBack}>
+    <Button iconOnly size="small" className="envelope-ready__back invite-button--corner-rim" aria-label="Back to places" disabled={closing} onClick={requestBack}>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 6-6 6 6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </Button>
     <div className="envelope-ready__content">
