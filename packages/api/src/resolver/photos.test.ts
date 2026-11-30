@@ -53,16 +53,18 @@ describe('PhotoStore', () => {
     png = await sharp({ create: { width: 97, height: 73, channels: 4, background: '#867342' } }).png().toBuffer();
   });
   afterEach(async () => { await fs.rm(dir, { recursive: true, force: true }); });
-  it('automatically processes incoming photos, retains the original, caches and never rasterizes dots twice', async () => {
+  it('keeps incoming photos unfiltered and can still resolve older generated frames', async () => {
     const store = new PhotoStore({ mediaDir: dir, fetchImpl: async () => new Response(new Uint8Array(png)) });
     const result = (await store.saveFromUrl('https://example.test/photo', 'photo.jpg'))!;
-    expect(result).toMatch(/\.halftone-.*\.png$/);
+    expect(result).toMatch(/\.png$/);
+    expect(result).not.toContain('.halftone-');
     const saved = await store.source(result);
     expect(await fs.readFile(path.join(dir, path.basename(saved.source_url)))).toEqual(png);
     const meta = await sharp(path.join(dir, path.basename(result))).metadata();
     expect([meta.width, meta.height, meta.format]).toEqual([97, 73, 'png']);
-    const second = await store.render(result, { ...settings, cellSize: 9 });
-    expect(await store.render(second, DEFAULT_HALFTONE)).toBe(result);
+    const styled = await store.render(result, settings);
+    expect(await store.prepare(styled)).toBe(result);
+    expect(await store.prepare(result)).toBe(result);
     expect(await store.saveFromUrl('https://example.test/photo', 'different.webp')).toBe(result);
   });
   it('respects EXIF orientation without downscaling', async () => {
