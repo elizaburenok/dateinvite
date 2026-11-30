@@ -51,14 +51,14 @@
 }
 .selected-place__heading--app h1 {
   margin: 0;
-  font: 500 32px/1.05 var(--font-card);
+  font: 500 28px/1.05 var(--font-card);
   letter-spacing: -.045em;
   overflow-wrap: anywhere;
 }
 .selected-place__heading--app p {
   margin: 0;
   color: var(--look-muted);
-  font: 400 18px/1.4 var(--font-card);
+  font: 400 16px/1.4 var(--font-card);
   letter-spacing: -.01em;
   overflow-wrap: anywhere;
 }
