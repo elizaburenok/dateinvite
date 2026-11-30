@@ -28,7 +28,7 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
   const [closing, setClosing] = useState(false);
   const [entered, setEntered] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const copyLabel = copied ? 'Link copied' : !link && !error ? 'Preparing link…' : 'Copy Link';
+  const copyLabel = copied ? 'Link copied' : 'Copy Link';
   const { place, src: coverSrc } = envelopeCover(chosen);
 
   useEffect(() => {
@@ -133,19 +133,21 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
           <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle">is ready</text>
         </svg>
       </div>
-      <GlassButton className="envelope-ready__copy glass-button--frost" disabled={!link || copying}
-        aria-label={copyLabel} aria-busy={!link && !error || copying} onClick={() => void copy()}>
-        <span className="envelope-ready__copy-labels" aria-hidden="true">
-          <span className="envelope-ready__copy-label" data-active={!copied}>{!link && !error ? 'Preparing link…' : 'Copy Link'}</span>
-          <span className="envelope-ready__copy-label" data-active={copied}>Link copied</span>
-        </span>
-      </GlassButton>
-      <span className="envelope-ready__status" role="status" aria-live="polite">{copied ? 'Link copied to clipboard' : ''}</span>
       {error && <div className="envelope-ready__error" role="alert">
         <p>{error}</p>
         {link ? <input aria-label="Envelope link" value={link} readOnly onFocus={event => event.target.select()} />
           : !sendingUnavailable && <Button onClick={() => { request.current = null; setAttempt(value => value + 1); }}>Try again</Button>}
       </div>}
+    </div>
+    <div className="envelope-ready__footer">
+      <GlassButton className="envelope-ready__copy glass-button--frost" disabled={!link || copying}
+        aria-label={copyLabel} aria-busy={!link && !error || copying} onClick={() => void copy()}>
+        <span className="envelope-ready__copy-labels" aria-hidden="true">
+          <span className="envelope-ready__copy-label" data-active={!copied}>Copy Link</span>
+          <span className="envelope-ready__copy-label" data-active={copied}>Link copied</span>
+        </span>
+      </GlassButton>
+      <span className="envelope-ready__status" role="status" aria-live="polite">{copied ? 'Link copied to clipboard' : ''}</span>
     </div>
   </div>;
 }
