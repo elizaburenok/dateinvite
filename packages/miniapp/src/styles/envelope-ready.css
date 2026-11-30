@@ -94,6 +94,14 @@
   place-items: center;
   color: var(--invite-primitive-secondary);
 }
+.envelope-ready__footer {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--invite-space-12) + env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  justify-content: center;
+}
 .envelope-ready__copy.glass-button.glass-button--frost {
   --glass-surface: rgb(197 197 197 / .3);
   --glass-surface-hover: rgb(215 215 215 / .4);
