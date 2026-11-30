@@ -31,8 +31,7 @@ import { setUserCity } from '../domain/users.js';
 import { makePublicUrl } from '../lib/media.js';
 import { badRequest, notFound } from '../domain/errors.js';
 import { passthroughLocale, type Locale } from '../locale/index.js';
-import { PhotoStore } from '../resolver/photos.js';
-import { getPhotoStyle } from '../domain/photoStyle.js';
+import { PhotoStore, originalPhotoUrl } from '../resolver/photos.js';
 import { localPhotoUrl } from './photos.js';
 import { listTags } from '../domain/tags.js';
 
@@ -52,10 +51,9 @@ export async function hostRoutes(app: FastifyInstance, deps: HostRoutesDeps): Pr
   const toPublicUrl = makePublicUrl(deps.publicBaseUrl);
   const requireHost = makeRequireHost({ db, botToken: deps.botToken });
   const photoStore = new PhotoStore({ mediaDir: deps.mediaDir });
-  const preparePhotos = async (photos: string[], ownerId: string) => {
-    const style = getPhotoStyle(db, ownerId);
+  const preparePhotos = async (photos: string[]) => {
     const prepared: string[] = [];
-    for (const photo of photos) prepared.push(await photoStore.prepare(localPhotoUrl(photo, deps.publicBaseUrl), style));
+    for (const photo of photos) prepared.push(await photoStore.prepare(localPhotoUrl(photo, deps.publicBaseUrl)));
     return prepared;
   };
 
@@ -65,8 +63,8 @@ export async function hostRoutes(app: FastifyInstance, deps: HostRoutesDeps): Pr
     place: T,
   ): T => ({
     ...place,
-    photos: place.photos.map(toPublicUrl).filter((url): url is string => url !== null),
-    photo_url: toPublicUrl(place.photo_url),
+    photos: place.photos.map((url) => toPublicUrl(originalPhotoUrl(localPhotoUrl(url, deps.publicBaseUrl)))).filter((url): url is string => url !== null),
+    photo_url: toPublicUrl(place.photo_url && originalPhotoUrl(localPhotoUrl(place.photo_url, deps.publicBaseUrl))),
   });
 
   app.get('/api/me', async (request, reply) => {
@@ -137,7 +135,7 @@ export async function hostRoutes(app: FastifyInstance, deps: HostRoutesDeps): Pr
       owner_id: user.id,
       ...parsed.data,
       ...english,
-      photos: await preparePhotos(parsed.data.photos, user.id),
+      photos: await preparePhotos(parsed.data.photos),
       source: 'manual',
       // Хост вводит данные руками — подтверждать нечего, это уже его правда.
       enrichment_status: 'resolved',
@@ -155,7 +153,7 @@ export async function hostRoutes(app: FastifyInstance, deps: HostRoutesDeps): Pr
     }
 
     const { confirm_candidate_id, ...patch } = parsed.data;
-    if (patch.photos) patch.photos = await preparePhotos(patch.photos, user.id);
+    if (patch.photos) patch.photos = await preparePhotos(patch.photos);
 
     if (confirm_candidate_id) {
       const confirmed = confirmCandidate(db, user.id, request.params.id, confirm_candidate_id);
@@ -197,7 +195,7 @@ export async function hostRoutes(app: FastifyInstance, deps: HostRoutesDeps): Pr
     const placePhotos: Record<string, string[]> = {};
     for (const row of selected) {
       const place = rowToPlace(row!);
-      placePhotos[place.id] = await preparePhotos(place.photos, user.id);
+      placePhotos[place.id] = await preparePhotos(place.photos);
     }
     const envelope = createEnvelope(db, {
       ownerId: user.id,

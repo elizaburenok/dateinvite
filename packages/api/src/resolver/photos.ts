@@ -13,6 +13,12 @@ import { DEFAULT_HALFTONE, MAX_PHOTO_BYTES, MAX_PHOTO_PIXELS, halftoneSettingsSc
 const MAX_BYTES = MAX_PHOTO_BYTES;
 const LOCAL_PHOTO = /^\/media\/([a-f0-9]{24,64}\.(?:jpg|jpeg|png|webp))(?:\.halftone-([a-f0-9]{16})\.png)?$/;
 
+/** A generated frame always has its uploaded original alongside it. */
+export function originalPhotoUrl(photoUrl: string): string {
+  const match = LOCAL_PHOTO.exec(photoUrl);
+  return match ? `/media/${match[1]}` : photoUrl;
+}
+
 export interface PhotoStoreOptions {
   mediaDir: string;
   fetchImpl?: typeof fetch;
@@ -73,11 +79,9 @@ export class PhotoStore {
     return `/media/${filename}`;
   }
 
-  /** Existing stylized photos keep their chosen settings; old local originals get the default. */
-  async prepare(photoUrl: string, settings: HalftoneSettings): Promise<string> {
-    const match = LOCAL_PHOTO.exec(photoUrl);
-    if (!match || match[2]) return photoUrl;
-    return this.render(photoUrl, settings);
+  /** Keep the original when saving a place or envelope, including older styled photos. */
+  async prepare(photoUrl: string): Promise<string> {
+    return LOCAL_PHOTO.test(photoUrl) ? this.original(photoUrl) : photoUrl;
   }
 
   /**
@@ -85,7 +89,7 @@ export class PhotoStore {
    * Хеш вместо случайного имени: одно и то же фото не размножается копиями,
    * а имя можно кешировать навсегда.
    */
-  async saveFromUrl(url: string, _suggestedName: string, settings: HalftoneSettings = DEFAULT_HALFTONE): Promise<string | null> {
+  async saveFromUrl(url: string, _suggestedName: string): Promise<string | null> {
     const doFetch = this.options.fetchImpl ?? fetch;
     const response = await doFetch(url);
     if (!response.ok) return null;
@@ -105,6 +109,6 @@ export class PhotoStore {
     const buffer = Buffer.concat(chunks);
     if (buffer.byteLength === 0 || buffer.byteLength > MAX_BYTES) return null;
 
-    return this.render(await this.saveOriginal(buffer), settings);
+    return this.saveOriginal(buffer);
   }
 }

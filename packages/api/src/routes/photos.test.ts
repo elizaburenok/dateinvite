@@ -28,7 +28,7 @@ it('requires authentication and persists separate defaults for each host', async
   expect((await ctx.app.inject({ method: 'PUT', url: '/api/photo-style', headers: authHeader(), payload: { cellSize: 0 } })).statusCode).toBe(400);
 });
 
-it('uploads, processes at original size, serves PNG and saves it to a place', async () => {
+it('uploads photos and saves the unfiltered original to a place', async () => {
   const source = await upload();
   const [id] = seedPlaces(ctx.db, 42, 1, { photos: [] });
   const rendered = await ctx.app.inject({ method: 'POST', url: '/api/photos/render', headers: authHeader(), payload: { photo_url: source, settings: DEFAULT_HALFTONE } });
@@ -40,7 +40,7 @@ it('uploads, processes at original size, serves PNG and saves it to a place', as
   expect([meta.width, meta.height]).toEqual([121, 83]);
   const updated = await ctx.app.inject({ method: 'PATCH', url: `/api/places/${id}`, headers: authHeader(), payload: { photos: [url] } });
   expect(updated.statusCode).toBe(200);
-  expect(updated.json().photo_url).toBe(`https://invite.test${url}`);
+  expect(updated.json().photo_url).toBe(`https://invite.test${source}`);
   const original = await ctx.app.inject({ url: `/api/photos/source?photo_url=${encodeURIComponent(updated.json().photo_url)}`, headers: authHeader() });
   expect(original.json()).toEqual({ source_url: source, settings: DEFAULT_HALFTONE });
 });
@@ -56,8 +56,9 @@ it('serves unfiltered originals to guests, including previously processed frames
   expect(envelope.statusCode).toBe(201);
   const hostView = await ctx.app.inject({ url: '/api/envelopes', headers: authHeader() });
   const hostUrl = hostView.json().envelopes[0].places[0].photo_url;
-  const hostSource = await ctx.app.inject({ url: `/api/photos/source?photo_url=${encodeURIComponent(hostUrl)}`, headers: authHeader() });
-  expect(hostSource.json().settings).toEqual(style);
+  expect(hostUrl).toBe(`https://invite.test${source}`);
+  const library = await ctx.app.inject({ url: '/api/places', headers: authHeader() });
+  expect(library.json().places[0].photos).toEqual([`https://invite.test${source}`, `https://invite.test${secondSource}`]);
   // A saved frame can outlive its style metadata; the guest still gets its original.
   fs.unlinkSync(path.join(ctx.mediaDir, `${path.basename(grey.json().photo_url)}.json`));
   const invite = await ctx.app.inject(`/api/invite/${envelope.json().token}`);
