@@ -2,7 +2,7 @@
   --home-bottom-radius: clamp(var(--invite-space-42), 16vw, var(--invite-space-64));
   position: absolute;
   isolation: isolate;
-  top: calc(var(--invite-space-10) + env(safe-area-inset-top));
+  top: calc(var(--invite-space-22) + env(safe-area-inset-top));
   right: var(--invite-space-10);
   bottom: calc(var(--invite-space-4) + env(safe-area-inset-bottom));
   left: var(--invite-space-10);
@@ -11,7 +11,7 @@
   align-items: flex-start;
   justify-content: flex-end;
   gap: var(--invite-space-16);
-  padding: var(--invite-space-10) var(--invite-space-12) var(--invite-space-6);
+  padding: var(--invite-space-10) var(--invite-space-12) var(--invite-space-12);
   overflow: hidden;
   border: 1px solid var(--invite-border-01);
   border-radius: var(--r-card) var(--r-card) var(--home-bottom-radius) var(--home-bottom-radius);
