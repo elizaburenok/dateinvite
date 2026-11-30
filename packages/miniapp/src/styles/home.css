@@ -3,10 +3,10 @@
   position: absolute;
   isolation: isolate;
   top: var(--invite-space-4);
-  right: var(--invite-space-4);
+  right: 0;
   /* Keep the photo frame near the viewport edge, including in iOS WebViews. */
   bottom: var(--invite-space-4);
-  left: var(--invite-space-4);
+  left: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
