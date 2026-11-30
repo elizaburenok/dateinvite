@@ -169,7 +169,7 @@ export function EnvelopePreview({ chosen, notes, hostNote, onCancel, onDone, sen
     }}>
     <PastelBackground />
     <div className="envelope-preview__content" inert={sharing || Boolean(editing)}>
-      <Button iconOnly size="small" className="envelope-preview__back" aria-label="Back to places"
+      <Button iconOnly size="small" className="envelope-preview__back invite-button--corner-rim" aria-label="Back to places"
         disabled={busy} onClick={onCancel}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M14.5 5 7.5 12l7 7M8 12h12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />

@@ -119,7 +119,7 @@ export function PlacesFeed({
   return (
     <div ref={dialogRef} className={`places-feed${library ? ' places-feed--library places-feed--library-motion' : ' places-feed--create places-feed--create-motion'}`} role="dialog"
       aria-modal={!suspended} aria-label={library ? 'Place library' : 'Places'} tabIndex={-1} inert={suspended}>
-      <Button iconOnly size="small" className="places-feed__close" type="button" onClick={handleClose} aria-label="Close place list">
+      <Button iconOnly size="small" className="places-feed__close invite-button--corner-rim" type="button" onClick={handleClose} aria-label="Close place list">
         <img className="places-feed__close-cross" src={library ? libraryCross : closeCross} alt="" />
       </Button>
 
