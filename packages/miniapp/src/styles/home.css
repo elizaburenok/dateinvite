@@ -1,4 +1,5 @@
 .home__photo-card {
+  --home-bottom-radius: clamp(var(--invite-space-42), 16vw, var(--invite-space-64));
   position: absolute;
   isolation: isolate;
   top: calc(var(--invite-space-10) + env(safe-area-inset-top));
@@ -13,7 +14,7 @@
   padding: var(--invite-space-10) var(--invite-space-12) var(--invite-space-6);
   overflow: hidden;
   border: 1px solid var(--invite-border-01);
-  border-radius: var(--r-card);
+  border-radius: var(--r-card) var(--r-card) var(--home-bottom-radius) var(--home-bottom-radius);
   corner-shape: var(--corner-card);
   box-shadow: 0 8px 37px 2px rgb(83 81 71 / .1),
     -8px -8px 12.976px 6.488px rgb(136 133 119 / .06);
@@ -21,7 +22,10 @@
 
 /* Match the visual size of the squircle when corner-shape is unavailable. */
 @supports not (corner-shape: squircle) {
-  .home__photo-card { border-radius: 30px; }
+  .home__photo-card {
+    border-radius: 30px 30px clamp(var(--invite-space-36), 12vw, var(--invite-space-52))
+      clamp(var(--invite-space-36), 12vw, var(--invite-space-52));
+  }
 }
 
 .home__photo {
