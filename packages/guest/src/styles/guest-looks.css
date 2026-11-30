@@ -215,13 +215,13 @@
   .selected-place__heading--app p { font-size: 15px; }
 
   /* Match Safari's theme-color at the edge, then blend into the moving texture.
-     This sits above both the static poster and canvas, whose top edge is blue. */
+     Fade below the heading so the color transition does not cut across its text. */
   .guest-experience[data-look='glass']::before {
     content: '';
     position: fixed;
     inset: 0 0 auto;
     z-index: 1;
-    height: calc(env(safe-area-inset-top) + var(--invite-space-48));
+    height: calc(env(safe-area-inset-top) + var(--invite-space-120));
     background: linear-gradient(to bottom,
       var(--c-wallpaper) calc(env(safe-area-inset-top) + var(--invite-space-12)),
       transparent 100%);
