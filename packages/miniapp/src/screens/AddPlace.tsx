@@ -153,7 +153,7 @@ export function AddPlace({ availableTags, preview = false, onCreated, onClose }:
   }
 
   return (
-    <div ref={dialog} className={`sheet place-detail${closing ? ' sheet--closing' : ''}`}
+    <div ref={dialog} className={`sheet place-detail place-detail--new${closing ? ' sheet--closing' : ''}`}
       role="dialog" aria-modal="true" aria-label="New place" tabIndex={-1}
       onAnimationEnd={onAnimationEnd}
       onKeyDown={(event) => {

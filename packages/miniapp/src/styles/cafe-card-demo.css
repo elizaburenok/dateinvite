@@ -1,0 +1,17 @@
+/* Clean canvas for recording: the same 86 × 72 card stack from My Places. */
+.cafe-card-demo {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #f7f7f7;
+}
+.cafe-card-demo .home__library-back { right: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cafe-card-demo .home__library-back,
+  .cafe-card-demo .home__library-front,
+  .cafe-card-demo .home__library-stack-title {
+    animation-duration: 2.4s;
+    animation-delay: -.48s;
+  }
+}

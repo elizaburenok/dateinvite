@@ -129,6 +129,7 @@ export function App() {
       {view === 'home' && (
         <div inert={Boolean(feedEntry) || composing || editingPhotoStyle}>
           <Home
+            placesDemo
             places={places.places}
             latestPlace={places.places[0] ?? null}
             previousPlace={places.places[1] ?? null}
@@ -154,6 +155,7 @@ export function App() {
 
       {view === 'home' && feedEntry && (
         <PlacesFeed
+          selectableLibrary
           entry={feedEntry}
           places={places.places}
           suspended={Boolean(openPlace) || addingPlace || composing}

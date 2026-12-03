@@ -4,6 +4,7 @@ import '@invite/shared/styles/tokens.css';
 import '@invite/shared/styles/base.css';
 import '@invite/shared/styles/theme-dark.css';
 import './styles/app.css';
+import './styles/my-places-demo.css';
 import { App } from './App.js';
 import { bootstrap } from './telegram.js';
 

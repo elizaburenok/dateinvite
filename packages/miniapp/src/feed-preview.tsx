@@ -5,6 +5,7 @@ import '@invite/shared/styles/tokens.css';
 import '@invite/shared/styles/base.css';
 import '@invite/shared/styles/theme-dark.css';
 import './styles/app.css';
+import './styles/my-places-demo.css';
 import { togglePlace } from './lib/places.js';
 import { Home } from './screens/Home.js';
 import { PlacesFeed } from './screens/PlacesFeed.js';
@@ -14,6 +15,8 @@ import { EnvelopeReady } from './screens/EnvelopeReady.js';
 import firstPhoto from './assets/places-feed/preview-first.jpg';
 import secondPhoto from './assets/places-feed/preview-second.png';
 import { api, ApiError } from './api.js';
+
+const placesDemo = window.location.pathname.endsWith('/my-places-demo.html');
 
 const demoTags = [
   ['Cafe', 'Breakfast'], ['Cafe'], ['Bar'], ['Breakfast'], ['Bar', 'Breakfast'],
@@ -44,7 +47,7 @@ const samplePlaces: PlaceWithCandidates[] = Array.from({ length: 10 }, (_, index
 });
 
 // The downloadable single-file preview runs without the Telegram API.
-if (window.location.pathname.endsWith('/invite-offline.html')) {
+if (placesDemo || window.location.pathname.endsWith('/invite-offline.html')) {
   api.createPlace = async (body) => ({
     ...samplePlaces[0]!, ...body, id: crypto.randomUUID(),
     photo_url: body.photos[0] ?? null, created_at: new Date().toISOString(), candidates: [],
@@ -57,7 +60,7 @@ if (window.location.pathname.endsWith('/invite-offline.html')) {
 
 function FeedPreview() {
   const [entry, setEntry] = useState<'create' | 'library' | null>(
-    window.location.pathname.endsWith('/home-preview.html') || window.location.pathname.endsWith('/invite-offline.html') ? null : 'create',
+    placesDemo || window.location.pathname.endsWith('/home-preview.html') || window.location.pathname.endsWith('/invite-offline.html') ? null : 'create',
   );
   const [composing, setComposing] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -67,7 +70,7 @@ function FeedPreview() {
   const [openPlace, setOpenPlace] = useState<PlaceWithCandidates | null>(null);
   const [addingPlace, setAddingPlace] = useState(false);
   const [places, setPlaces] = useState(samplePlaces);
-  const offline = window.location.pathname.endsWith('/invite-offline.html');
+  const offline = placesDemo || window.location.pathname.endsWith('/invite-offline.html');
   const [loadingPlaces, setLoadingPlaces] = useState(!offline);
   const [demoPlaces, setDemoPlaces] = useState(true);
 
@@ -108,10 +111,11 @@ function FeedPreview() {
   return (
     <div className={`app${composing ? ' app--composing' : ''}`}>
       <div inert={Boolean(entry)}>
-        <Home places={places} latestPlace={places[0] ?? null} previousPlace={places[1] ?? null} onCreateEnvelope={() => open('create')} onOpenLibrary={() => open('library')} />
+        <Home placesDemo places={places} latestPlace={places[0] ?? null} previousPlace={places[1] ?? null} onCreateEnvelope={() => open('create')} onOpenLibrary={() => open('library')} />
       </div>
       {entry && (
         <PlacesFeed
+          selectableLibrary
           entry={entry}
           places={places}
           suspended={Boolean(openPlace) || addingPlace || composing}
@@ -127,7 +131,7 @@ function FeedPreview() {
         chosen={selection.map((id) => places.find((place) => place.id === id)).filter((place): place is PlaceWithCandidates => Boolean(place))}
         notes={notes} hostNote={hostNote} captions={captions}
           onCancel={() => setComposing(false)}
-        sendingUnavailable={demoPlaces ? 'These are demo places. Open the app with your library to send an envelope.' : undefined} />}
+        previewLink={demoPlaces ? window.location.href : undefined} />}
       {addingPlace && (
         <AddPlace availableTags={[...new Set(places.flatMap((place) => place.tags))]}
           preview={demoPlaces} onClose={() => setAddingPlace(false)}

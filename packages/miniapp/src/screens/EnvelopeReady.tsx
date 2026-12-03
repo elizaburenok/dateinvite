@@ -6,6 +6,7 @@ import { GlassButton } from '../components/GlassButton.js';
 import { PlaceThumb } from '../components/PlaceThumb.js';
 import { envelopeCover, envelopeNotes } from '../lib/places.js';
 import { haptic } from '../telegram.js';
+import { springPress } from '../lib/spring-press.js';
 import '../styles/envelope-ready.css';
 
 type Props = {
@@ -15,9 +16,10 @@ type Props = {
   hostNote: string;
   onCancel(): void;
   sendingUnavailable?: string;
+  previewLink?: string;
 };
 
-export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sendingUnavailable }: Props) {
+export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sendingUnavailable, previewLink }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const request = useRef<Promise<string> | null>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -26,7 +28,6 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
   const [copied, setCopied] = useState(false);
   const [copying, setCopying] = useState(false);
   const [closing, setClosing] = useState(false);
-  const [entered, setEntered] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const copyLabel = copied ? 'Link copied' : 'Copy Link';
   const { place, src: coverSrc } = envelopeCover(chosen);
@@ -47,8 +48,13 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
   // Keep the promise across StrictMode's effect replay to avoid creating two envelopes.
   useEffect(() => {
     let active = true;
+    if (previewLink) {
+      setLink(previewLink);
+      setError(null);
+      return;
+    }
     if (sendingUnavailable || !chosen.length) {
-      setError(sendingUnavailable ?? 'Choose a place to create an envelope.');
+      setError(sendingUnavailable ? null : 'Choose a place to create an envelope.');
       return;
     }
     setError(null);
@@ -58,7 +64,7 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
       if (active) setError(err instanceof ApiError ? err.message : 'Could not create the link. Please try again.');
     });
     return () => { active = false; };
-  }, [attempt, chosen, notes, captions, hostNote, sendingUnavailable]);
+  }, [attempt, chosen, notes, captions, hostNote, sendingUnavailable, previewLink]);
 
   async function copy() {
     if (!link || copying) return;
@@ -95,12 +101,11 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
     else setClosing(true);
   };
 
-  return <div ref={panel} className={`envelope-ready${entered ? ' envelope-ready--entered' : ''}${closing ? ' envelope-ready--closing' : ''}`}
+  return <div ref={panel} className={`envelope-ready${closing ? ' envelope-ready--closing' : ''}`}
     role="dialog" aria-modal="true" aria-label="Envelope is ready" tabIndex={-1}
     onAnimationEnd={event => {
       if (event.target !== event.currentTarget) return;
       if (closing && event.animationName === 'envelope-ready-out') onCancel();
-      else if (event.animationName === 'envelope-ready-screen-in') setEntered(true);
     }} onKeyDown={event => {
       if (event.key === 'Escape') { event.preventDefault(); requestBack(); }
       if (event.key !== 'Tab') return;
@@ -114,7 +119,7 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
       }
     }}>
     <Button iconOnly size="small" className="envelope-ready__back invite-button--corner-rim" aria-label="Back to places" disabled={closing} onClick={requestBack}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 6-6 6 6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5-7 7 7 7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </Button>
     <div className="envelope-ready__content">
       <div className="envelope-ready__art">
@@ -140,8 +145,11 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
       </div>}
     </div>
     <div className="envelope-ready__footer">
-      <GlassButton className="envelope-ready__copy glass-button--frost" disabled={!link || copying}
-        aria-label={copyLabel} aria-busy={!link && !error || copying} onClick={() => void copy()}>
+      <GlassButton className="envelope-ready__copy places-feed__envelope-surface glass-button--frost" disabled={!link || copying}
+        aria-label={copyLabel} aria-busy={!link && !error || copying} onClick={(event) => {
+          void springPress(event.currentTarget);
+          void copy();
+        }}>
         <span className="envelope-ready__copy-labels" aria-hidden="true">
           <span className="envelope-ready__copy-label" data-active={!copied}>Copy Link</span>
           <span className="envelope-ready__copy-label" data-active={copied}>Link copied</span>
