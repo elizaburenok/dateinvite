@@ -1,10 +1,6 @@
-/* Keep the selection list mounted for the return transition. */
-.app--composing > .places-feed { opacity: 0; pointer-events: none; }
-.app--composing:has(.envelope-ready--closing) > .places-feed { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .app--composing > .places-feed { transition: opacity 360ms cubic-bezier(.22,.7,.2,1); }
-  .app--composing:has(.envelope-ready--closing) > .places-feed { transition-duration: 220ms; }
-}
+/* Keep the sheet fully visible beneath the ready screen during both fades.
+   Fading both layers at once exposes the home photo underneath. */
+.app--composing > .places-feed { pointer-events: none; }
 
 .envelope-ready {
   --envelope-ready-bg: #f2f2f2;
