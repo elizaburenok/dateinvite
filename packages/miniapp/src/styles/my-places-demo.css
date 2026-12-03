@@ -25,7 +25,7 @@
   --places-feed-window-width: min(calc(100% - var(--invite-space-24)), 560px);
 }
 .places-feed.places-feed--selectable .places-feed__window {
-  top: 0;
+  top: var(--invite-space-12);
   bottom: 0;
   left: 50%;
 }
