@@ -126,7 +126,7 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
         <h1 className="envelope-ready__title" aria-label="Envelope is ready">
           <svg viewBox="0 0 380 100" width="380" height="100" aria-hidden="true">
             {/* Separate outline and fill so WebKit cannot paint a glyph's stroke over its neighbour. */}
-            <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle" fill="none" stroke="#f8f7ed" strokeWidth="16" strokeLinejoin="round">Envelope</text>
+            <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle" fill="none" stroke="#f7f5e8" strokeWidth="18" strokeLinejoin="round">Envelope</text>
             <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle">Envelope</text>
           </svg>
         </h1>
@@ -134,7 +134,7 @@ export function EnvelopeReady({ chosen, notes, captions, hostNote, onCancel, sen
           <PlaceThumb src={coverSrc} name={place.name} seed={place.id} size="lg" priority />
         </div>}
         <svg className="envelope-ready__second-line" viewBox="0 0 380 100" width="380" height="100" aria-hidden="true">
-          <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle" fill="none" stroke="#f8f7ed" strokeWidth="16" strokeLinejoin="round">is ready</text>
+          <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle" fill="none" stroke="#f7f5e8" strokeWidth="18" strokeLinejoin="round">is ready</text>
           <text x="190" y="74" fontSize="64" letterSpacing="0" wordSpacing="8" textAnchor="middle">is ready</text>
         </svg>
       </div>
