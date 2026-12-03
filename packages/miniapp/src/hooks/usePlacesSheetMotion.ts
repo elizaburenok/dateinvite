@@ -24,18 +24,18 @@ function showPlacesSheet(dialog: HTMLDivElement, panel: HTMLElement, onClose: ()
   const surface = animate(panel, [
     { opacity: 0, transform: 'translate(-50%, 18px) scale(.985)' },
     { opacity: 1, transform: 'translate(-50%, 0) scale(1)' },
-  ], 420);
+  ], 280);
   const opening = [
     surface,
-    animate(dialog, [{ opacity: 0 }, { opacity: 1 }], 420),
+    animate(dialog, [{ opacity: 0 }, { opacity: 1 }], 280),
     ...content.map(element => animate(element,
       [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'translateY(0)' }],
-      element.classList.contains('places-feed__list') ? 360 : 620,
-      element.classList.contains('places-feed__list') ? 160 : 180)),
+      element.classList.contains('places-feed__list') ? 280 : 360,
+      80)),
     ...rows.map((row, index) => animate(row,
-      [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }], 340, 220 + Math.min(index, 4) * 48)),
+      [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }], 260, 100 + Math.min(index, 4) * 32)),
     ...(closeButton ? [animate(closeButton,
-      [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], 320, 180)] : []),
+      [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], 220, 70)] : []),
   ];
   void surface.finished.then(() => {
     if (disposed || closing) return;

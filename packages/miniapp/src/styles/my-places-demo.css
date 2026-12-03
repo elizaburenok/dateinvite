@@ -1,0 +1,153 @@
+/* Full-width library entry. The card animation lives in cafe-card-demo. */
+.home--places-demo .home__saved-places.glass-button.glass-button--frost {
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  flex-direction: row;
+  justify-content: center;
+  text-align: center;
+  gap: var(--invite-space-20);
+  padding: 0 var(--invite-space-24);
+  overflow: visible;
+  border-radius: 28px;
+  font-size: 17px;
+  transform-origin: 50% 70%;
+  touch-action: manipulation;
+  transition: transform 120ms ease-out;
+}
+.home--places-demo .home__saved-places.glass-button:active {
+  transform: scale(.96);
+}
+.envelope-ready {
+  --places-back-left: var(--invite-space-12);
+}
+.places-feed--selectable {
+  --places-feed-window-width: min(calc(100% - var(--invite-space-24)), 560px);
+}
+.places-feed--selectable .places-feed__window {
+  top: calc(var(--invite-space-10) + env(safe-area-inset-top));
+  left: 50%;
+}
+.places-feed__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--invite-space-12);
+  min-height: 0;
+  padding: var(--invite-space-20);
+}
+.places-feed--selectable .places-feed__header .library-sheet__heading {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+.places-feed--selectable .places-feed__tags {
+  padding-bottom: var(--invite-space-12);
+}
+.places-feed--selectable .places-feed__header-close.invite-button.invite-button--icon.invite-button--small {
+  position: relative;
+  top: auto;
+  right: auto;
+  z-index: 9;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+.places-feed--selectable .places-feed__add-row {
+  z-index: 2;
+  flex: none;
+  padding: 0 var(--invite-space-20) var(--invite-space-12);
+}
+.places-feed--selectable .places-feed__add-row-button {
+  min-height: 54px;
+  cursor: pointer;
+}
+.places-feed--selectable .places-feed__add-tile {
+  display: grid;
+  place-items: center;
+  width: 72.247px;
+  height: 48px;
+  border: .605px solid rgb(255 255 255 / .8);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--invite-bg-library) 94%, var(--invite-primitive-primary));
+  transform: rotate(-1.05deg);
+}
+.places-feed--selectable .places-feed__add-tile svg { width: 20px; height: 20px; }
+.places-feed--selectable .places-feed__selection-toggle.glass-button.glass-button--frost {
+  z-index: 5;
+  padding-bottom: var(--invite-space-12);
+  gap: var(--invite-space-8);
+  font-size: 16px;
+  touch-action: manipulation;
+  transition: transform 120ms ease-out;
+  order: 2;
+}
+.places-feed--selectable .places-feed__selection-toggle.glass-button:active { transform: scale(.985); }
+.places-feed__actions {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(var(--invite-space-20) + env(safe-area-inset-bottom));
+  left: var(--invite-space-20);
+  right: var(--invite-space-20);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--invite-space-12);
+}
+.places-feed--selectable .places-feed__actions > .glass-button {
+  position: relative;
+  inset: auto;
+  margin-inline: 0;
+}
+.places-feed--selectable .places-feed__row { gap: 0; overflow: hidden; }
+.places-feed--selectable .places-feed__thumbnail { margin-right: var(--invite-space-14); }
+.places-feed--selectable .places-feed__check {
+  width: 0;
+  height: 28px;
+  margin-left: 0;
+  opacity: 0;
+  transform: translateX(24px) scale(.75);
+  transition: width 340ms cubic-bezier(.22,.8,.25,1), margin-left 340ms cubic-bezier(.22,.8,.25,1),
+    opacity 220ms ease, transform 420ms cubic-bezier(.2,1.4,.4,1), background 180ms ease;
+}
+.places-feed--selectable.places-feed--selecting .places-feed__check {
+  width: 28px;
+  margin-left: var(--invite-space-12);
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  border: .5px solid #fff;
+  background: #e4e4e4;
+}
+.places-feed--selectable.places-feed--selecting .places-feed__check--picked {
+  background: var(--invite-primitive-primary);
+  border-color: #fff;
+  color: var(--invite-primitive-inverse);
+}
+.places-feed--selectable .places-feed__row:hover { opacity: 1; }
+.places-feed--selectable .places-feed__row[aria-checked='true'] .places-feed__check svg {
+  animation: places-check-pop 260ms ease-out;
+}
+.places-feed--selectable .places-feed__list {
+  padding-bottom: calc(var(--invite-space-120) + env(safe-area-inset-bottom));
+}
+@keyframes places-check-pop {
+  from { transform: scale(.65); }
+  65% { transform: scale(1.15); }
+  to { transform: scale(1); }
+}
+@media (max-width: 360px) {
+  .places-feed--selectable.places-feed--selecting .places-feed__list {
+    padding-bottom: calc(var(--invite-space-120) + var(--invite-space-60) + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home--places-demo .home__saved-places.glass-button,
+  .places-feed__selection-toggle.glass-button,
+  .places-feed--selectable .places-feed__check { transition: none; }
+  .home--places-demo .home__saved-places.glass-button:active,
+  .places-feed__selection-toggle.glass-button:active { transform: none; }
+  .places-feed--selectable .places-feed__row[aria-checked='true'] .places-feed__check svg { animation: none; }
+}

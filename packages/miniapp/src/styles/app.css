@@ -1695,7 +1695,8 @@ body:has(.home) {
   transition: none;
 }
 
-.places-feed__create-action.glass-button.glass-button--frost {
+.places-feed__create-action.glass-button.glass-button--frost,
+.places-feed__envelope-surface.glass-button.glass-button--frost {
   --glass-surface: var(--invite-bg-library);
   --glass-surface-hover: color-mix(in srgb, var(--invite-bg-library) 98%, var(--invite-primitive-primary));
   --glass-surface-pressed: color-mix(in srgb, var(--invite-bg-library) 96%, var(--invite-primitive-primary));
@@ -1706,8 +1707,13 @@ body:has(.home) {
     rgb(255 255 255 / .06) 58%,
     rgb(255 255 255 / .95) 85%,
     rgb(255 255 255 / 1) 100%);
-  width: max-content;
   border-radius: 22px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.places-feed__create-action.glass-button.glass-button--frost {
+  width: max-content;
   padding-left: var(--invite-space-12);
   padding-right: var(--invite-space-22);
   padding-bottom: var(--invite-space-12);
@@ -1715,12 +1721,14 @@ body:has(.home) {
   -webkit-backdrop-filter: none;
 }
 
-.places-feed__create-action.glass-button.glass-button--frost {
+.places-feed__create-action.glass-button.glass-button--frost,
+.places-feed__envelope-surface.glass-button.glass-button--frost {
   box-shadow: 0 8px 36px -8px rgb(116 112 108 / .09);
 }
 
 /* An opaque surface keeps list text/photos from creating dark patches inside the action. */
-.places-feed__create-action.glass-button.glass-button--frost::before {
+.places-feed__create-action.glass-button.glass-button--frost::before,
+.places-feed__envelope-surface.glass-button.glass-button--frost::before {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
