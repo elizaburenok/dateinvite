@@ -2,11 +2,12 @@
 .app--composing > .places-feed { opacity: 0; pointer-events: none; }
 .app--composing:has(.envelope-ready--closing) > .places-feed { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .app--composing > .places-feed { transition: opacity 180ms cubic-bezier(.4,0,.6,1); }
+  .app--composing > .places-feed { transition: opacity 360ms cubic-bezier(.22,.7,.2,1); }
   .app--composing:has(.envelope-ready--closing) > .places-feed { transition-duration: 220ms; }
 }
 
 .envelope-ready {
+  --envelope-ready-bg: #f2f2f2;
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -16,7 +17,7 @@
   color-scheme: light;
   color: var(--invite-primitive-primary);
   font-family: var(--font-card);
-  background: var(--invite-bg-library);
+  background: var(--envelope-ready-bg);
   outline: none;
 }
 .envelope-ready__back.invite-button.invite-button--icon.invite-button--small {
@@ -67,7 +68,7 @@
   aspect-ratio: 3.8;
   overflow: visible;
   fill: currentColor;
-  filter: drop-shadow(0 3px 5px rgb(85 85 70 / .09));
+  filter: drop-shadow(0 2px 6px rgb(85 85 70 / .06));
 }
 /* Keep the original compact collage and its three independently stacked layers. */
 .envelope-ready__title svg { top: calc(10% + var(--invite-space-6)); }
@@ -83,7 +84,7 @@
   border: 1px solid transparent;
   border-radius: 12px;
   transform: rotate(7deg);
-  background: linear-gradient(var(--invite-bg-library), var(--invite-bg-library)) padding-box,
+  background: linear-gradient(var(--envelope-ready-bg), var(--envelope-ready-bg)) padding-box,
     linear-gradient(90deg, rgb(255 255 255 / .75), rgb(255 255 255 / .18) 50%, rgb(255 255 255 / .75)) border-box;
   box-shadow: 0 3px 12px rgb(48 43 40 / .08);
 }
@@ -93,7 +94,7 @@
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
-  background: var(--invite-bg-library);
+  background: var(--envelope-ready-bg);
 }
 .envelope-ready__card .thumb--empty {
   display: grid;
@@ -146,14 +147,19 @@
   .envelope-ready__content { top: 0; width: min(100%, 300px); gap: var(--invite-space-24); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .envelope-ready:not(.envelope-ready--closing) .envelope-ready__title {
-    animation: envelope-ready-line-in 260ms 320ms cubic-bezier(.22,.7,.2,1) both;
+  .envelope-ready:not(.envelope-ready--closing) {
+    animation: envelope-ready-in 360ms cubic-bezier(.22,.7,.2,1) both;
+  }
+  .envelope-ready:not(.envelope-ready--closing) .envelope-ready__title svg {
+    transform-origin: 50% 70%;
+    animation: envelope-ready-line-in 620ms 160ms both;
   }
   .envelope-ready:not(.envelope-ready--closing) .envelope-ready__card {
-    animation: envelope-ready-card-in 320ms 460ms cubic-bezier(.22,.7,.2,1) both;
+    animation: envelope-ready-card-in 480ms 260ms cubic-bezier(.22,.7,.2,1) both;
   }
   .envelope-ready:not(.envelope-ready--closing) .envelope-ready__second-line {
-    animation: envelope-ready-line-in 260ms 640ms cubic-bezier(.22,.7,.2,1) both;
+    transform-origin: 50% 70%;
+    animation: envelope-ready-line-in 620ms 360ms both;
   }
   .envelope-ready--closing {
     animation: envelope-ready-out 220ms cubic-bezier(.32,0,.67,1) both;
@@ -162,6 +168,10 @@
   .envelope-ready--closing .envelope-ready__content {
     animation: envelope-ready-content-out 220ms cubic-bezier(.32,0,.67,1) both;
   }
+}
+@keyframes envelope-ready-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes envelope-ready-out {
   from { opacity: 1; }
@@ -172,10 +182,19 @@
   to { opacity: 0; transform: translateY(var(--invite-space-8)) scale(.985); }
 }
 @keyframes envelope-ready-line-in {
-  from { opacity: 0; transform: translateY(var(--invite-space-12)); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(var(--invite-space-8)) scale(.985);
+    animation-timing-function: cubic-bezier(.22,.7,.2,1);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(calc(-1 * var(--invite-space-2))) scale(1.006);
+    animation-timing-function: cubic-bezier(.4,0,.2,1);
+  }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes envelope-ready-card-in {
-  from { opacity: 0; transform: translateY(var(--invite-space-16)) rotate(3deg) scale(.92); }
+  from { opacity: 0; transform: translateY(var(--invite-space-8)) rotate(5deg) scale(.97); }
   to { opacity: 1; transform: translateY(0) rotate(7deg) scale(1); }
 }
